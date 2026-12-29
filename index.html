@@ -444,12 +444,29 @@ async function colab(){
  if(!url||url.protocol!=='https:'||url.port||url.username||url.password||!/(^|\.)(youtube\.com|youtu\.be|twitch\.tv)$/.test(url.hostname))throw Error('Вставь HTTPS-ссылку на запись YouTube или Twitch.')
  const cfg={url:url.href,fit:$('fit').checked,banner:$('banner').checked,length:n('length'),count,start:$('auto').checked?-1:n('start'),times:$('times').value,photo:n('photo'),height:n('height')};
  const token=btoa(unescape(encodeURIComponent(JSON.stringify(cfg))));
- const r=await fetch($('notebook').href);
- if(!r.ok)throw Error('Не удалось получить блокнот. Повтори попытку.')
- let nb=await r.json();nb.cells[1].source=nb.cells[1].source.map(s=>s.replace('ClipRing = ""','ClipRing = "'+token+'"'))
- status('В блокноте сохранится ссылка на видео. Скачай его. Открой Colab, выбери «Загрузить» и этот файл. Запусти три блока по очереди. '+(cfg.banner?'При запросе выбери баннер.':''))
- download('Скачать блокнот с настройками',new Blob([JSON.stringify(nb)],{type:'application/octet-stream'}),'ClipRing.ipynb')
- link('Открыть Google Colab','https://colab.research.google.com/#tab=upload')
+ const note='Скопируй настройки, открой Colab и вставь их в поле ClipRing первого блока. Запусти три блока по очереди. '+(cfg.banner?'При запросе выбери баннер.':'')
+ status(note)
+ const copy=document.createElement('button');copy.textContent='Скопировать настройки'
+ copy.onclick=async()=>{
+  try{await navigator.clipboard.writeText(token);copy.textContent='Настройки скопированы'}
+  catch{
+   const field=document.createElement('input');field.value=token;field.readOnly=true;
+   field.setAttribute('aria-label','Настройки ClipRing');field.style.width='100%';
+   copy.replaceWith(field);field.focus();field.select();status('Скопируй выделенный текст. '+note)
+  }
+ }
+ $('results').append(copy)
+ link('Открыть ClipRing в Colab','https://colab.research.google.com/github/standoffchiki1337-commits/-/blob/main/ClipRing.ipynb')
+ const alternative=document.createElement('details'),summary=document.createElement('summary')
+ summary.textContent='Другой способ запуска';alternative.append(summary)
+ const info=document.createElement('small');info.textContent='Скачай блокнот со ссылкой и настройками. В Google Colab выбери «Файл» → «Открыть блокнот» → «Загрузить».'
+ alternative.append(info);$('results').append(alternative)
+ try{
+  const r=await fetch($('notebook').href)
+  if(!r.ok)throw Error()
+  let nb=await r.json();nb.cells[1].source=nb.cells[1].source.map(s=>s.replace('ClipRing = ""','ClipRing = "'+token+'"'))
+  alternative.append(download('Скачать блокнот с настройками',new Blob([JSON.stringify(nb)],{type:'application/octet-stream'}),'ClipRing.ipynb'))
+ }catch{alternative.remove()}
 }
 async function starts(){
  const len=n('length'),dur=v.duration;
