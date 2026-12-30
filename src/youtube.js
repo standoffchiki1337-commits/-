@@ -16,7 +16,7 @@ function parseLink(raw){
  const id=youtubeId(u)
  if(id)return 'yt:'+id
  if(!['https:','http:'].includes(u.protocol)||u.username||u.password||u.port||!/(^|\.)twitch\.tv$/.test(u.hostname))return null
- return u.pathname.match(/^\/(?:[A-Za-z0-9_]+\/)?videos\/(\d{1,15})\/?$/)?.[1]||null
+ return u.pathname.match(/^\/(?:[A-Za-z0-9_]+\/)?(?:videos|v)\/(\d{1,15})\/?$/)?.[1]||null
 }
 // A shared selection can carry peaks, so another visit can still use the
 // chosen moments if the public replay graph is no longer available.

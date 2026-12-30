@@ -10,6 +10,17 @@ test('YouTube, Shorts, live, mobile and Twitch URLs',()=>{
  assert.equal(parseLink('https://www.twitch.tv/videos/1234567890'),'1234567890')
  for(const link of ['youtube.com.fake.invalid/watch?v='+id,'https://youtu.be@evil.test/'+id,'https://youtu.be/xxx','https://youtube.com/watch?v='])assert.equal(parseLink(link),null)
 })
+test('Twitch share links with a channel and /v/ resolve to the standard VOD id',()=>{
+ const vod='1234567890'
+ for(const path of ['videos/','buster/videos/','buster/v/','v/','Channel_1/v/']){
+  for(const host of ['https://www.twitch.tv/','https://m.twitch.tv/','twitch.tv/']){
+   assert.equal(parseLink(host+path+vod+'/?t=12m34s&sr=a#share'),vod)
+  }
+ }
+ for(const link of ['twitch.tv/buster/v/','twitch.tv/buster/v/123abc','twitch.tv/buster/v/123/extra','twitch.tv/buster/v/1234567890123456','twitch.tv/buster/clip/123','twitch.tv.fake.invalid/buster/v/123','https://other@twitch.tv/buster/v/123']){
+  assert.equal(parseLink(link),null)
+ }
+})
 test('Keep lead-in, reject overlapping windows, clip to duration',()=>{
  const heat=[0,.1,1,.1,.97,.05,.6,.1,.1,.95].map((v,i)=>({t:i*10,d:10,v}))
  const rows=highlights({duration:100,heat},30,3)
