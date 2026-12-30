@@ -165,12 +165,12 @@ input[role=switch]{flex-shrink:0}
 #accessPanel button{font-weight:550;min-height:44px}
 #closeAccess{width:42px}
 #ownerTools{border-block:1px solid #393844;padding:18px 0;margin-top:16px}
-#guestEmail{width:100%;border:1px solid #474451;background:#111117;border-radius:10px;padding:12px;margin:6px 0 14px}
+#guestName,#guestSearch{width:100%;border:1px solid #474451;background:#111117;border-radius:10px;padding:12px;margin:6px 0 14px}
 #accessPanel .accessPrimary{width:100%;background:#7643eb;border-radius:11px;padding:10px 12px}
 #accessPanel .notes{font-size:.91rem;line-height:1.45;color:#c6c2d4}
 #guestDetails{background:#111117;border-radius:12px;padding:14px;margin-bottom:12px}
 #guestDetails code{display:block;font-size:1rem;color:#d6c6ff;overflow-wrap:anywhere;user-select:all;margin-bottom:8px}
-#revokeAccess,#accessError{color:#ffb1b8}
+#guestList button,#accessError{color:#ffb1b8}
 #logoutAccess{margin-top:10px;color:#ded2ff}
 @media(max-width:600px){#help span{display:none}#help{width:38px;min-height:44px}#help svg{width:22px;height:22px}#openAccess{font-size:14px;padding:0 10px}nav{gap:6px}}
 @media(max-width:350px){#openAccess svg{display:none}}
@@ -184,3 +184,22 @@ input[role=switch]{flex-shrink:0}
 #fitHint{font-size:.875rem;line-height:1.45;margin:6px 0 0;display:block;color:#b9b8cb}
 #framing:has(input:not(:checked)) #fitHint{color:#ffcf91}
 @media(max-width:385px){.brand{font-size:18px;gap:5px}.brand img{width:29px}#openAccess{padding:0 8px}#framing span{font-size:.94rem}}
+
+#guestState{padding:4px 11px;background:#302548;color:#d9c6ff;border-radius:20px;font-size:.93rem;font-weight:650;font-variant-numeric:tabular-nums}
+#issueForm label{font-size:.94rem}
+#issueForm label span{color:#b4afc2}
+#accessPanel button:disabled{opacity:.55}
+#roster{border-top:1px solid #34333e;margin-top:18px;padding-top:12px}
+#guestList{padding:0;margin:0;list-style:none;max-height:min(34svh,360px);overflow-y:auto;overscroll-behavior:contain}
+#guestList li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #34333e}
+#guestList li:last-child{border-bottom:none}
+#guestList li div{min-width:0}
+#guestList strong,#guestList span{display:block;overflow-wrap:anywhere}
+#guestList strong{font-size:1rem}
+#guestList span{font-size:.84rem;color:#c3bdd2;line-height:1.55}
+#guestList button{padding:0 6px;font-size:.9rem}
+#savedGuest{width:100%;margin-top:5px;color:#d6c6ff}
+#createdFor{overflow-wrap:anywhere}
+#guestDetails code{user-select:all;-webkit-user-select:all}
+#accessError:empty{display:none}
+@media(max-width:390px){#accessPanel{padding:16px}#guestList li{gap:4px}}

@@ -21,11 +21,16 @@ export function redisStore(client){
  }
 }
 export function localStore(){
- let current={},count=0,start=0
+ let current={}
+ const attempts=new Map()
  return {
   async read(){return structuredClone(current)},
   async save(state){if(state.version!==current.version)return false;current=structuredClone({...state,version:randomUUID()});return true},
-  async allow(){if(Date.now()-start>600000){count=0;start=Date.now()}return ++count<=12},
+  async allow(bucket){
+   let a=attempts.get(bucket)
+   if(!a||Date.now()-a.start>600000){a={start:Date.now(),count:0};attempts.set(bucket,a)}
+   return ++a.count<=12
+  },
   async health(){return true}
  }
 }

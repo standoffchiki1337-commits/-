@@ -17,44 +17,96 @@
    finally{button.disabled=false}
   }
  }
- function showGuest(state){
-  el('guestState').textContent=state==='used'?'Код привязан к браузеру гостя.':state==='ready'?'Код выдан. Гость ещё не входил.':'Можно добавить одного человека.'
-  el('issueForm').hidden=!!state;el('revokeAccess').hidden=!state
+ let guests=[],limit=0,issuing=false
+ function renderList(){
+  const q=el('guestSearch').value.toLowerCase().trim()
+  const matching=guests.filter(g=>[g.code,g.name].some(v=>v?.toLowerCase().includes(q)))
+  el('guestList').replaceChildren()
+  el('guestEmpty').hidden=matching.length>0
+  for(const entry of matching){
+   const li=document.createElement('li'),info=document.createElement('div')
+   const title=document.createElement('strong'),meta=document.createElement('span')
+   title.textContent=entry.name||entry.code
+   meta.textContent=(entry.name?entry.code+' · ':'')+(entry.used?'Вход выполнен':'Ждёт входа')
+   info.append(title,meta)
+   const button=document.createElement('button')
+   button.textContent='Отозвать'
+   button.setAttribute('aria-label','Отозвать доступ '+(entry.name||entry.code))
+   button.onclick=act(async()=>{
+    if(!confirm('Отозвать доступ '+(entry.name?entry.name+' ('+entry.code+')':entry.code)+'? Гость не сможет войти с этим кодом.'))return
+    const data=await call('revoke',{code:entry.code})
+    if(el('guestCode').textContent===entry.code)clearSecret()
+    updateGuests(data)
+   })
+   li.append(info,button)
+   el('guestList').append(li)
+  }
+ }
+ function updateGuests(data){
+  if(data){guests=data.guests;limit=data.limit}
+  const showing=!el('guestDetails').hidden,full=guests.length>=limit
+  el('guestState').textContent=guests.length+' из '+limit
+  el('issueForm').hidden=showing||full
+  el('fullList').hidden=showing||!full
+  el('roster').hidden=showing||!guests.length
+  renderList()
  }
  function clearSecret(){
   el('guestDetails').hidden=true
-  el('guestCode').textContent=el('guestPassword').textContent=''
-  el('copyGuest').textContent='Скопировать код и пароль'
-
+  el('createdFor').textContent=el('guestCode').textContent=el('guestPassword').textContent=''
+  el('copyGuest').textContent='Скопировать ссылку и данные'
  }
+ el('guestSearch').oninput=renderList
  el('openAccess').onclick=act(async()=>{
   el('ownerTools').hidden=true;el('userCode').textContent='Проверяем доступ…'
   panel.showModal()
+  panel.scrollTop=0
   const data=await call('status')
-  el('userCode').textContent=(data.role==='owner'?'Владелец':'Гость')+' · '+data.code
-  if(data.role==='owner'){el('ownerTools').hidden=false;showGuest(data.guest)}
+  el('userCode').textContent=(data.role==='owner'?'Администратор':'Гость')+' · '+data.code
+  if(data.role==='owner'){
+   const roster=await call('guests')
+   if(!panel.open)return
+   updateGuests(roster);el('ownerTools').hidden=false
+  }
  })
- el('closeAccess').onclick=()=>panel.close()
- panel.onclose=clearSecret
+ function canClose(){
+  return !issuing&&(el('guestDetails').hidden||el('copyGuest').dataset.done||confirm('Закрыть окно? Этот пароль больше не будет показан.'))
+ }
+ el('closeAccess').onclick=()=>{if(canClose())panel.close()}
+ panel.oncancel=e=>{if(!canClose())e.preventDefault()}
+ panel.onclose=()=>{
+  clearSecret()
+  el('guestSearch').value=el('guestName').value=''
+  el('guestList').replaceChildren()
+  guests=[]
+ }
+ el('savedGuest').onclick=()=>{
+  if(!el('copyGuest').dataset.done&&!confirm('Ты сохранил пароль? После нажатия «ОК» он исчезнет.'))return
+  clearSecret();updateGuests();el('guestName').focus()
+ }
  el('issueForm').onsubmit=act(async()=>{
-  const data=await call('issue',{})
-  if(!panel.open)return
-  showGuest('ready')
-  el('guestCode').textContent=data.code
-  el('guestPassword').textContent=data.password
-  el('guestDetails').hidden=false
+  if(issuing||!el('guestDetails').hidden)return
+  issuing=true
+  const name=el('guestName').value.trim()
+  try{
+   const data=await call('issue',{name})
+   el('guestSearch').value=el('guestName').value=''
+   el('createdFor').textContent=name?'Доступ для '+name:'Новый гостевой доступ'
+   el('guestCode').textContent=data.code
+   el('guestPassword').textContent=data.password
+   delete el('copyGuest').dataset.done
+   el('guestDetails').hidden=false
+   updateGuests(data);el('copyGuest').focus()
+  }finally{issuing=false}
  })
  el('copyGuest').onclick=act(async()=>{
   try{
    await navigator.clipboard.writeText('Clip by Artik\n'+location.origin+'/\nКод '+el('guestCode').textContent+'\nПароль '+el('guestPassword').textContent)
-   el('copyGuest').textContent='Скопировано'
+   el('copyGuest').textContent='Скопировано';el('copyGuest').dataset.done='1'
   }catch{error.textContent='Выдели и скопируй данные вручную.'}
  })
- el('revokeAccess').onclick=act(async()=>{
-  if(!confirm('Отключить гостя? Его код и пароль перестанут работать.'))return
-  await call('revoke',{});clearSecret();showGuest(null)
- })
  el('logoutAccess').onclick=act(async()=>{
+  if(!canClose())return
   if(!confirm('Выйти из Clip by Artik? Несохранённые нарезки будут потеряны.'))return
   await call('logout',{});location.reload()
  })

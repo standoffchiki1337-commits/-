@@ -109,11 +109,25 @@
 <div class="row"><h2 id="accessTitle">Доступ</h2><button id="closeAccess" aria-label="Закрыть"><i data-i="close"></i></button></div>
 <p id="userCode"></p>
 <div id="ownerTools" hidden>
-<h3>Гостевой доступ</h3><p id="guestState"></p>
-<p class="notes">Передай код и пароль одному человеку. После первого входа они будут работать только в его браузере. Для смены телефона или браузера отзови доступ и создай новую пару.</p>
-<form id="issueForm"><button class="accessPrimary">Создать код и пароль</button></form>
-<div id="guestDetails" hidden><p>Сохрани данные сейчас. Пароль виден только один раз.</p>Код<code id="guestCode"></code>Пароль<code id="guestPassword"></code><button id="copyGuest" class="accessPrimary">Скопировать код и пароль</button></div>
-<button id="revokeAccess" hidden>Отозвать доступ гостя</button>
+<div class="row"><h3>Гости</h3><span id="guestState" aria-live="polite"></span></div>
+<p class="notes">У каждого гостя свой код и пароль. После первого входа они привязаны к одному браузеру.</p>
+<form id="issueForm">
+<label for="guestName">Имя или ник <span>· по желанию</span></label>
+<input id="guestName" type="text" autocomplete="off" maxlength="40" placeholder="Например, Саша">
+<button class="accessPrimary" id="issueButton">Создать код и пароль</button>
+</form>
+<p id="fullList" class="notes" hidden>Все места заняты. Отзови один из кодов, чтобы добавить гостя.</p>
+<div id="guestDetails" hidden>
+<b id="createdFor"></b><p class="notes">Пароль виден только сейчас. Скопируй его перед закрытием.</p>
+Код<code id="guestCode"></code>Пароль<code id="guestPassword"></code>
+<button id="copyGuest" class="accessPrimary">Скопировать ссылку и данные</button>
+<button id="savedGuest">Готово</button>
+</div>
+<div id="roster" hidden>
+<input type="search" id="guestSearch" aria-label="Поиск по имени или коду" placeholder="Поиск по имени или коду" autocomplete="off">
+<ul id="guestList" aria-label="Выданные доступы"></ul>
+<p id="guestEmpty" hidden>Совпадений нет.</p>
+</div>
 </div>
 <p id="accessError" role="alert"></p>
 <button id="logoutAccess">Выйти из Clip by Artik</button>

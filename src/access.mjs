@@ -18,7 +18,50 @@ export function parseOwner(record){
  if(!/^CR-[A-Z2-9]{8}$/.test(owner.code)||!/^[a-f0-9]{64}$/.test(owner.hash)||!/^[A-Z2-9]{32}$/.test(owner.salt))throw Error('Missing owner verifier')
  return {hash:owner.hash,code:owner.code,salt:owner.salt}
 }
+const guestLimit=50
+// Old installations kept a single guest plus a separate login. Convert
+// on read and persist the array on the next successful mutation.
+async function loadState(store){
+ const state=await store.read()
+ if(!Array.isArray(state.guests)){
+  state.guests=state.guest?[{...state.guest,name:'Первый гость',login:state.guestLogin}]:[]
+  delete state.guest;delete state.guestLogin
+ }
+ return state
+}
+function roster(state){
+ return {limit:guestLimit,guests:state.guests.map(({code,name,device})=>({code,name,used:!!device}))}
+}
+function authenticated(state,owner,ticket,device){
+ const token=digest(ticket)
+ const matches=(a,login)=>login?.until>Date.now()&&same(login.account,a.hash)&&same(token,login.token)
+ if(matches(owner,state.ownerLogin))return owner
+ const guest=state.guests.find(g=>matches(g,g.login))
+ return guest&&same(guest.device,digest(device))?guest:null
+}
+// Bound concurrent password checks on a small server. Writes use the
+// current revision so simultaneous logins cannot resurrect a revoked guest.
+const waiting=[]
 let active=0
+async function boundedCheck(fn){
+ if(active>=2)await new Promise(resolve=>waiting.push(resolve))
+ else active++
+ try{return await fn()}
+ finally{if(waiting.length)waiting.shift()();else active--}
+}
+let tail=Promise.resolve()
+function change(store,edit){
+ const next=tail.then(async()=>{
+  for(let n=0;n<4;n++){
+   const state=await loadState(store)
+   const response=edit(state)
+   if(!response.ok||await store.save(state))return response
+  }
+  return Response.json({detail:'Список изменился. Обнови его и повтори попытку.'},{status:409,headers:{'Cache-Control':'no-store'}})
+ })
+ tail=next.catch(()=>{})
+ return next
+}
 export async function accessGate(req,env,studio,gateHTML){
  const {store,owner}=env
  const url=new URL(req.url),path=url.pathname
@@ -38,58 +81,77 @@ export async function accessGate(req,env,studio,gateHTML){
   try{data=await req.json()}catch{}
   const code=typeof data?.code==='string'?data.code.trim().toUpperCase():'',password=data?.password
   if(!/^CR-[A-Z2-9]{8}$/.test(code)||typeof password!=='string'||password.length>128)return denied()
-  if(active>=2||!await store.allow(digest(env.client||'local')))return denied('Слишком много попыток. Попробуй позже.',429)
-  active++
-  try{
-   const state=await store.read()
-   const role=code===owner.code?'owner':'guest',record=role==='owner'?owner:state.guest
-   const hash=await loginKey(code,password,record?.salt||owner.salt)
-   if(!record||!same(hash,record.hash))return denied()
+  const initial=await loadState(store)
+  const record=code===owner.code?owner:initial.guests.find(g=>g.code===code)
+  const bucket=digest((env.client||'local')+'|'+(record?code:'unknown'))
+  if(waiting.length>=guestLimit||!await store.allow(bucket))return denied('Слишком много попыток. Попробуй позже.',429)
+  const hash=await boundedCheck(()=>loginKey(code,password,record?.salt||owner.salt))
+  if(!record||!same(hash,record.hash))return denied()
+  return change(store,state=>{
+   const user=code===owner.code?owner:state.guests.find(g=>g.code===code)
+   if(!user||!same(hash,user.hash))return denied()
    const session=random(48),cookies=[cookie(cookieName,session,86400)]
-   if(role==='guest'){
-    if(record.device&&!same(record.device,digest(device)))return denied('Код уже привязан к другому браузеру. Попроси владельца выдать новый.',403)
-    const binding=record.device?device:random(48)
-    record.device=digest(binding)
+   const login={token:digest(session),until:Date.now()+86400000,account:user.hash}
+   if(user===owner)state.ownerLogin=login
+   else{
+    if(user.device&&!same(user.device,digest(device)))return denied('Код уже привязан к другому браузеру. Попроси владельца выдать новый.',403)
+    const binding=user.device?device:random(48)
+    user.device=digest(binding)
+    user.login=login
     cookies.push(cookie(deviceName,binding,31536000))
    }
-   state[role+'Login']={token:digest(session),until:Date.now()+86400000,account:record.hash}
-   if(!await store.save(state))return denied('Доступ изменился. Войди ещё раз.',409)
    return result({ok:true},200,cookies)
-  }finally{active--}
+  })
  }
- let state,role
+ let state,user
  if(/^[A-Z2-9]{48}$/.test(ticket)){
-  state=await store.read()
-  for(const name of ['owner','guest']){
-   const login=state[name+'Login'],record=name==='owner'?owner:state.guest
-   if(record&&login?.until>Date.now()&&same(login.account,record.hash)&&same(login.token,digest(ticket))&&(name==='owner'||same(record.device,digest(device))))role=name
-  }
+  state=await loadState(store)
+  user=authenticated(state,owner,ticket,device)
  }
- if(!role){
+ if(!user){
   if(page)return new Response(gateHTML,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'"}})
   return denied('Требуется вход.')
  }
  if(!action)return studio(req)
  if(path==='/access/status'&&req.method==='GET'){
-  return result({role,code:role==='owner'?owner.code:state.guest.code,guest:role==='owner'&&state.guest?(state.guest.device?'used':'ready'):null})
+  return result({role:user===owner?'owner':'guest',code:user.code})
  }
+ if(req.method==='GET'&&path==='/access/guests')return user===owner?result(roster(state)):denied('Только для владельца.',403)
  if(req.method!=='POST')return denied('Запрос отклонён.',405)
- const changed=()=>denied('Доступ изменился. Открой раздел заново.',409)
  if(path==='/access/logout'){
-  delete state[role+'Login']
-  if(!await store.save(state))return changed()
-  return result({ok:true},200,[cookie(cookieName,'',0)])
+  return change(store,current=>{
+   const account=authenticated(current,owner,ticket,device)
+   if(!account)return denied()
+   if(account===owner)delete current.ownerLogin
+   else delete account.login
+   return result({ok:true},200,[cookie(cookieName,'',0)])
+  })
  }
- if(role!=='owner')return denied('Только для владельца.',403)
+ if(user!==owner)return denied('Только для владельца.',403)
+ let body
+ try{body=await req.json()}catch{}
+ if(!body||typeof body!=='object')return denied('Неверные данные.',400)
+ const update=edit=>change(store,current=>authenticated(current,owner,ticket,device)===owner?edit(current):denied())
  if(path==='/access/revoke'){
-  delete state.guest;delete state.guestLogin
-  return await store.save(state)?result({ok:true}):changed()
+  if(typeof body.code!=='string')return denied('Укажи гостевой код. Обнови страницу.',400)
+  return update(current=>{
+   const i=current.guests.findIndex(g=>g.code===body.code)
+   if(i<0)return denied('Этого кода уже нет. Обнови список.',404)
+   current.guests.splice(i,1)
+   return result(roster(current))
+  })
  }
  if(path==='/access/issue'){
-  if(state.guest)return denied('Сначала отзови старый код.',409)
-  const {code,password,record}=await makeAccount()
-  state.guest=record
-  return await store.save(state)?result({code,password}):changed()
+  const name=typeof body.name==='string'?body.name.replace(/[\p{Cc}\p{Cf}]/gu,'').trim().slice(0,40):''
+  const full=()=>denied('Достигнут лимит гостей. Отзови один из кодов.',409)
+  if(state.guests.length>=guestLimit)return full()
+  const {code,password,record}=await boundedCheck(makeAccount)
+  return update(current=>{
+   if(current.guests.length>=guestLimit)return full()
+   if(owner.code===code||current.guests.some(g=>g.code===code))return denied('Повтори создание кода.',409)
+   current.guests.unshift({...record,name})
+   return result({...roster(current),code,password})
+  })
  }
  return denied('Нет такой страницы.',404)
 }
