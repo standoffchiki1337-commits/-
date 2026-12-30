@@ -19,6 +19,7 @@ export function parseOwner(record){
  return {hash:owner.hash,code:owner.code,salt:owner.salt}
 }
 const guestLimit=50
+const gameChoices=new Set(['rings','snake','plinko','blocks','zigzag'])
 // Old installations kept a single guest plus a separate login. Convert
 // on read and persist the array on the next successful mutation.
 async function loadState(store){
@@ -31,6 +32,12 @@ async function loadState(store){
 }
 function roster(state){
  return {limit:guestLimit,guests:state.guests.map(({code,name,device})=>({code,name,used:!!device}))}
+}
+async function onlineRoster(state,store){
+ const live=await store.present(state.guests.filter(g=>g.login?.until>Date.now()).map(g=>g.login.token))
+ const data=roster(state)
+ for(const [i,g] of state.guests.entries())data.guests[i].online=!!(g.login?.until>Date.now()&&live.has(g.login.token))
+ return data
 }
 function authenticated(state,owner,ticket,device){
  const token=digest(ticket)
@@ -112,12 +119,30 @@ export async function accessGate(req,env,studio,gateHTML){
   if(page)return new Response(gateHTML,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store','Content-Security-Policy':"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'self'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'"}})
   return denied('Требуется вход.')
  }
- if(!action)return studio(req)
+ if(!action){
+  const game=user===owner?state.ownerGame:user.game
+  return studio(req,gameChoices.has(game)?game:'rings')
+ }
  if(path==='/access/status'&&req.method==='GET'){
   return result({role:user===owner?'owner':'guest',code:user.code})
  }
- if(req.method==='GET'&&path==='/access/guests')return user===owner?result(roster(state)):denied('Только для владельца.',403)
+ if(req.method==='GET'&&path==='/access/guests')return user===owner?result(await onlineRoster(state,store)):denied('Только для владельца.',403)
  if(req.method!=='POST')return denied('Запрос отклонён.',405)
+ if(path==='/access/active'){
+  if(user!==owner)await store.touch(user.login.token)
+  return result({ok:true})
+ }
+ if(path==='/access/game'){
+  const game=(await req.json().catch(()=>null))?.game
+  if(!gameChoices.has(game))return denied('Выбери игру из списка.',400)
+  return change(store,current=>{
+   const account=authenticated(current,owner,ticket,device)
+   if(!account)return denied()
+   if(account===owner)current.ownerGame=game
+   else account.game=game
+   return result({ok:true})
+  })
+ }
  if(path==='/access/logout'){
   return change(store,current=>{
    const account=authenticated(current,owner,ticket,device)

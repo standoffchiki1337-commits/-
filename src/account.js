@@ -2,7 +2,7 @@
  const el=id=>document.getElementById(id),panel=el('accessPanel'),error=el('accessError')
  async function call(action,body){
   const res=await fetch('/access/'+action,body?{method:'POST',headers:{'Content-Type':'application/json','X-ClipRing':'1'},body:JSON.stringify(body)}:{cache:'no-store'})
-  if(res.status===401||res.redirected){location.reload();throw Error('Войди повторно.')}
+  if(res.status===401||res.redirected){if(action!=='active')location.reload();throw Error('Войди повторно.')}
   const data=await res.json()
   if(!res.ok)throw Error(data.detail||'Действие недоступно.')
   return data
@@ -17,17 +17,28 @@
    finally{button.disabled=false}
   }
  }
- let guests=[],limit=0,issuing=false
+ let guests=[],limit=0,issuing=false,onlineOnly=false,revision=0
+ function countOnline(){
+  el('onlineCount').textContent=String(guests.filter(g=>g.online).length)
+ }
+ el('onlyOnline').onclick=()=>{
+  onlineOnly=!onlineOnly
+  el('onlyOnline').setAttribute('aria-pressed',String(onlineOnly))
+  renderList()
+ }
  function renderList(){
   const q=el('guestSearch').value.toLowerCase().trim()
-  const matching=guests.filter(g=>[g.code,g.name].some(v=>v?.toLowerCase().includes(q)))
+  const matching=guests.filter(g=>(!onlineOnly||g.online)&&[g.code,g.name].some(v=>v?.toLowerCase().includes(q)))
+  countOnline()
   el('guestList').replaceChildren()
+  el('guestEmpty').textContent=onlineOnly&&!q?'Сейчас никого нет в сети.':'Совпадений нет.'
   el('guestEmpty').hidden=matching.length>0
   for(const entry of matching){
    const li=document.createElement('li'),info=document.createElement('div')
    const title=document.createElement('strong'),meta=document.createElement('span')
    title.textContent=entry.name||entry.code
-   meta.textContent=(entry.name?entry.code+' · ':'')+(entry.used?'Вход выполнен':'Ждёт входа')
+   meta.textContent=(entry.name?entry.code+' · ':'')+(entry.online?'Онлайн':entry.used?'Не в сети':'Ещё не входил')
+   meta.className=entry.online?'here':''
    info.append(title,meta)
    const button=document.createElement('button')
    button.textContent='Отозвать'
@@ -43,7 +54,11 @@
   }
  }
  function updateGuests(data){
-  if(data){guests=data.guests;limit=data.limit}
+  if(data){
+   revision++
+   guests=data.guests.map(g=>({...g,online:g.online??guests.find(old=>old.code===g.code)?.online??false}))
+   limit=data.limit
+  }
   const showing=!el('guestDetails').hidden,full=guests.length>=limit
   el('guestState').textContent=guests.length+' из '+limit
   el('issueForm').hidden=showing||full
@@ -58,11 +73,12 @@
  }
  el('guestSearch').oninput=renderList
  el('openAccess').onclick=act(async()=>{
-  el('ownerTools').hidden=true;el('userCode').textContent='Проверяем доступ…'
+  el('presenceNote').hidden=true;el('ownerTools').hidden=true;el('userCode').textContent='Проверяем доступ…'
   panel.showModal()
   panel.scrollTop=0
   const data=await call('status')
   el('userCode').textContent=(data.role==='owner'?'Администратор':'Гость')+' · '+data.code
+  el('presenceNote').hidden=data.role==='owner'
   if(data.role==='owner'){
    const roster=await call('guests')
    if(!panel.open)return
@@ -78,7 +94,8 @@
   clearSecret()
   el('guestSearch').value=el('guestName').value=''
   el('guestList').replaceChildren()
-  guests=[]
+  guests=[];revision++;onlineOnly=false
+  el('onlyOnline').setAttribute('aria-pressed','false')
  }
  el('savedGuest').onclick=()=>{
   if(!el('copyGuest').dataset.done&&!confirm('Ты сохранил пароль? После нажатия «ОК» он исчезнет.'))return
@@ -91,6 +108,7 @@
   try{
    const data=await call('issue',{name})
    el('guestSearch').value=el('guestName').value=''
+   onlineOnly=false;el('onlyOnline').setAttribute('aria-pressed','false')
    el('createdFor').textContent=name?'Доступ для '+name:'Новый гостевой доступ'
    el('guestCode').textContent=data.code
    el('guestPassword').textContent=data.password
@@ -110,8 +128,26 @@
   if(!confirm('Выйти из Clip by Artik? Несохранённые нарезки будут потеряны.'))return
   await call('logout',{});location.reload()
  })
- const verify=()=>{if(!document.hidden)call('status').catch(()=>{})}
- window.addEventListener('pageshow',e=>{if(e.persisted)verify()})
- document.addEventListener('visibilitychange',verify)
- setInterval(verify,60000)
+ let refreshing=false,pinging=false
+ async function refresh(){
+  if(!panel.open||el('ownerTools').hidden||document.hidden||refreshing||issuing)return
+  const previous=revision
+  refreshing=true
+  try{
+   const data=await call('guests')
+   if(previous!==revision||!panel.open||issuing)return
+   el('presenceTime').textContent='Обновление каждые 15 с'
+   if(JSON.stringify(data.guests)!==JSON.stringify(guests))updateGuests(data)
+  }catch{el('presenceTime').textContent='Статусы устарели'}
+  finally{refreshing=false}
+ }
+ async function verify(){
+  if(document.hidden||pinging)return
+  pinging=true
+  try{await call('active',{})}catch{}finally{pinging=false}
+ }
+ window.addEventListener('pageshow',()=>{verify();refresh()})
+ document.addEventListener('visibilitychange',()=>{verify();refresh()})
+ setInterval(verify,25000)
+ setInterval(refresh,15000)
 })()

@@ -128,7 +128,7 @@ function drawType(g,text,heading,accent){
 const demoCues=groupWords(timedWords(['Да','как','он','выжил?!'].map((text,i)=>({text,timestamp:[i*.45,i*.45+.45]})),2),2)
 let currentText=null
 function textCenter(split,rect,stacked){
- const defaultY=split?480:680
+ const defaultY=split?(stacked?448:480):680
  if(!rect)return defaultY
  // Keep the text clear of the lower corners of landscape streams.
  const below=rect.y+rect.height+56

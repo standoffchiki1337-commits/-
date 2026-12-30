@@ -19,8 +19,9 @@ test('Owner panel issues, copies, filters and revokes an individual code. Guest 
  const element=()=>({value:'',children:[],dataset:{},setAttribute(){},focus(){},showModal(){this.open=true},close(){this.open=false;this.onclose()},append(...a){this.children.push(...a)},replaceChildren(){this.children=[]}})
  const ids=Object.fromEntries([...html.matchAll(/<[^>]*\sid="([A-Za-z0-9]+)"[^>]*>/g)].map(m=>[m[1],{...element(),hidden:/\shidden/.test(m[0])}]))
  const doc={getElementById:id=>ids[id],createElement:element,addEventListener(){}}
+ const timers={}
  const script=await (await request('/account.js')).text()
- new Function('document','window','fetch','confirm','navigator','location','setInterval',script)(doc,{addEventListener(){}},request,()=>true,{clipboard:{writeText:s=>{clipboard=s}}},{origin},()=>{})
+ new Function('document','window','fetch','confirm','navigator','location','setInterval',script)(doc,{addEventListener(){}},request,()=>true,{clipboard:{writeText:s=>{clipboard=s}}},{origin},(fn,ms)=>{timers[ms]=fn})
  const click=(button,method='onclick')=>button[method]({preventDefault(){},currentTarget:button})
  await click(ids.openAccess)
  assert.equal(ids.guestState.textContent,'0 из 50')
@@ -49,6 +50,20 @@ test('Owner panel issues, copies, filters and revokes an individual code. Guest 
  assert.equal(ids.ownerTools.hidden,true)
  assert.equal(ids.guestList.children.length,0)
  assert.equal((await request('/access/guests')).status,403)
+ await timers[25000]()
+ await click(ids.closeAccess)
  cookie=first
- assert.equal((await request('/access/guests')).status,200)
+ await click(ids.openAccess)
+ assert.equal(ids.onlineCount.textContent,'1')
+ await click(ids.onlyOnline)
+ assert.equal(ids.guestList.children.length,1)
+ assert.match(ids.guestList.children[0].children[0].children[1].textContent,/Онлайн/)
+ const state=await env.store.read()
+ delete state.guests[0].login
+ await env.store.save(state)
+ await timers[15000]()
+ assert.equal(ids.onlineCount.textContent,'0')
+ assert.equal(ids.guestList.children.length,0)
+ await click(ids.onlyOnline)
+ assert.match(ids.guestList.children[0].children[0].children[1].textContent,/Не в сети/)
 })

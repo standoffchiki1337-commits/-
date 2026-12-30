@@ -5,7 +5,7 @@
 <title>Clip by Artik — вертикальные нарезки</title>
 <meta name="theme-color" content="#101015">
 <link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
-<script src="rings.js" defer></script><script src="mp4.js" defer></script><script src="twitch.js" defer></script><script src="captions.js" defer></script><script src="render.js" defer></script><script src="mobile.js" defer></script><script src="youtube.js" defer></script><script src="studio.js" defer></script>
+<script src="rings.js" defer></script><script src="games.js" defer></script><script src="mp4.js" defer></script><script src="twitch.js" defer></script><script src="captions.js" defer></script><script src="render.js" defer></script><script src="mobile.js" defer></script><script src="youtube.js" defer></script><script src="studio.js" defer></script>
 <script src="account.js" defer></script></head>
 <body>
 <header><nav><div class="brand"><img src="logo.svg" width="39" alt=""><span class="wordmark">Clip <span>by Artik</span></span></div>
@@ -51,6 +51,14 @@
 <label><input type="radio" name="clipMode" value="rings" checked><span><svg aria-hidden="true" viewBox="0 0 28 48"><rect x="1" y="1" width="26" height="46" rx="5" fill="#454158"/><path d="M11 7l8 5-8 5z" fill="#fff"/><path d="M2 25h24v17q0 4-4 4H6q-4 0-4-4Z" fill="#171129"/><circle cx="14" cy="35" r="7" stroke="#ad89ff" stroke-width="2" stroke-dasharray="34 10" fill="none"/><circle cx="15" cy="33" r="2.6" fill="#71e9e9"/></svg>Только СДВГ</span></label>
 <label><input type="radio" name="clipMode" value="plain"><span><svg aria-hidden="true" viewBox="0 0 28 48"><rect x="1" y="1" width="26" height="46" rx="5" fill="#454158"/><path d="M11 19l8 5-8 5z" fill="#fff"/></svg>Только видео</span></label>
 </div><small id="layoutHint" aria-live="polite"></small></fieldset>
+<fieldset id="gamePicker" data-choice="__GAME__"><legend>Игра СДВГ <span id="currentGame"></span></legend>
+<div class="gameGrid">
+<label><input type="radio" name="game" value="rings" aria-label="Кольца"><span><canvas width="162" height="144" aria-hidden="true"></canvas>Кольца</span></label>
+<label><input type="radio" name="game" value="snake" aria-label="Змейка"><span><canvas width="162" height="144" aria-hidden="true"></canvas>Змейка</span></label>
+<label><input type="radio" name="game" value="plinko" aria-label="Плинко"><span><canvas width="162" height="144" aria-hidden="true"></canvas>Плинко</span></label>
+<label><input type="radio" name="game" value="blocks" aria-label="Разбиватель блоков"><span><canvas width="162" height="144" aria-hidden="true"></canvas>Блоки</span></label>
+<label><input type="radio" name="game" value="zigzag" aria-label="Зигзаг"><span><canvas width="162" height="144" aria-hidden="true"></canvas>Зигзаг</span></label>
+</div><small id="gameNotice" role="status" hidden></small></fieldset>
 <div id="framing" class="setting">
 <label class="row" for="fit"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V4h5m8 0h5v4m0 8v4h-5m-8 0H3v-4"/><rect x="6" y="8" width="12" height="8" rx="1"/></svg>Весь кадр без обрезки</span><input type="checkbox" role="switch" id="fit" checked autocomplete="off" aria-describedby="fitHint"></label>
 <small id="fitHint" aria-live="polite">Вебка в углу остаётся в кадре. По краям появится размытый фон.</small>
@@ -81,7 +89,7 @@
 <details class="line"><summary><i data-i="adjust"></i>Дополнительно<i data-i="down"></i></summary>
 <label class="row"><span id="automaticLabel">Автоподбор по звуку</span><input type="checkbox" role="switch" id="auto" checked></label>
 <label id="manual" hidden>Начало, сек<input type="number" id="start" min="0" value="0" step="0.1"></label>
-<label class="row" id="sfxrow">Звуки шарика<input type="checkbox" role="switch" id="sfx" checked></label>
+<label class="row" id="sfxrow">Звуки игры<input type="checkbox" role="switch" id="sfx" checked></label>
 </details>
 </section>
 <div id="action"><button class="primary" id="create"><i data-i="magic"></i><span>Создать нарезку</span></button>
@@ -90,13 +98,13 @@
 <section id="preview">
 <div class="row"><h2><i data-i="screen"></i>Предпросмотр</h2><span class="format"><i data-i="phone"></i>9:16</span></div>
 <div id="stage">
-<div id="frame"><canvas width="540" height="960" id="screen" aria-label="Видео сверху и анимация с шариком снизу"></canvas><span id="demo">ДЕМО</span></div>
+<div id="frame"><canvas width="540" height="960" id="screen" aria-label="Видео сверху и игра снизу"></canvas><span id="demo">ДЕМО</span></div>
 </div>
 <div class="controls"><button id="play" aria-label="Воспроизвести"><i data-i="play"></i></button><span id="now">0:00</span><input type="range" id="seek" min="0" max="60" value="0" step=".05" aria-label="Позиция"><span id="end">1:00</span><button aria-label="Включить звук" id="mute"><i data-i="silent"></i></button><button aria-label="Увеличить" id="full"><i data-i="full"></i></button></div>
 </section>
 </div></main>
 <dialog id="guide"><div class="row"><h2>Как это работает</h2><button id="close" aria-label="Закрыть"><i data-i="close"></i></button></div>
-<p><b>С телефона.</b> Выбери запись, которую можно обрабатывать. Файл остаётся в браузере. В режимах с СДВГ под видео появится анимация с шариком. В остальных режимах видео займёт весь экран. Для баннера выбери фото или видео и задай время вставки. Заголовок и субтитры включаются отдельно. «Весь кадр без обрезки» сохраняет края исходной записи. Отключи этот режим, если хочешь приблизить центр видео.</p>
+<p><b>С телефона.</b> Выбери запись, которую можно обрабатывать. Файл остаётся в браузере. В режимах с СДВГ выбери одну из пяти игр под видео. Студия запомнит твой выбор. В остальных режимах видео займёт весь экран. Для баннера выбери фото или видео и задай время вставки. Заголовок и субтитры включаются отдельно. «Весь кадр без обрезки» сохраняет края исходной записи. Отключи этот режим, если хочешь приблизить центр видео.</p>
 <p><b>Локальные файлы.</b> Автоподбор ищет всплески громкости. Для файлов свыше 130 МБ или 8 минут, а также при недоступном звуке клипы идут по порядку. В предпросмотре до экспорта показано начало записи. Чтобы указать начало вручную, отключи автоподбор.</p>
 <p><b>Текст на видео.</b> Заголовок появляется на стыке кадров. Сайт использует название клипа зрителя, категорию момента и, если включены субтитры, реплики. Можно ввести свой текст. Пока виден заголовок, реплики идут чуть ниже. Во время рекламы текст скрыт.</p>
 <p><b>Субтитры.</b> Для каждого клипа речь распознаётся на устройстве после нажатия «Создать нарезку». На шумных записях возможны ошибки. Мат в субтитрах, заголовках и SRT заменяется на звёздочку. Оригинальный звук сохраняется. В демо показан пример оформления.</p>
@@ -108,6 +116,7 @@
 <dialog id="accessPanel" aria-labelledby="accessTitle">
 <div class="row"><h2 id="accessTitle">Доступ</h2><button id="closeAccess" aria-label="Закрыть"><i data-i="close"></i></button></div>
 <p id="userCode"></p>
+<p id="presenceNote" class="notes" hidden>Пока студия открыта на экране, владелец видит твой статус «Онлайн».</p>
 <div id="ownerTools" hidden>
 <div class="row"><h3>Гости</h3><span id="guestState" aria-live="polite"></span></div>
 <p class="notes">У каждого гостя свой код и пароль. После первого входа они привязаны к одному браузеру.</p>
@@ -124,6 +133,7 @@
 <button id="savedGuest">Готово</button>
 </div>
 <div id="roster" hidden>
+<div class="row"><button id="onlyOnline" type="button" aria-pressed="false">Онлайн <b id="onlineCount">0</b></button><span id="presenceTime" role="status">Обновление каждые 15 с</span></div>
 <input type="search" id="guestSearch" aria-label="Поиск по имени или коду" placeholder="Поиск по имени или коду" autocomplete="off">
 <ul id="guestList" aria-label="Выданные доступы"></ul>
 <p id="guestEmpty" hidden>Совпадений нет.</p>

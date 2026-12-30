@@ -64,8 +64,9 @@ function syncLayout(){
  const {split,ads}=layoutOptions(selectedLayout())
  $('ad').hidden=!ads
  $('sfxrow').hidden=!split
- $('screen').setAttribute('aria-label',split?'Видео сверху и шарик внизу':'Видео без шарика')
- $('layoutHint').textContent=(split?'Видео сверху, шарик снизу.':'Видео без шарика.')+(ads?' На время баннера видео ставится на паузу.':' Без рекламных пауз.')
+ if($('gamePicker'))$('gamePicker').hidden=!split
+ $('screen').setAttribute('aria-label',split?'Видео сверху и игра внизу':'Видео на весь экран')
+ $('layoutHint').textContent=(split?'Видео сверху, игра снизу.':'Видео на весь экран.')+(ads?' На время баннера видео ставится на паузу.':' Без рекламных пауз.')
 }
 function makePlan(start=0){
  let src=remoteClip||file&&!web?v:null,len=src?Math.min(n('length'),src.duration-start):n('length');
@@ -73,7 +74,7 @@ function makePlan(start=0){
  let banner=ads?ad:null;
  let cuts=banner?[...new Set($('times').value.split(',').map(Number).filter(x=>x>0&&x<len))].sort((a,b)=>a-b):[];
  let hold=banner===av?av.duration:clamp(n('photo'),1,10);
- return {src,len,start,cuts,banner,hold,split,total:len+hold*cuts.length}
+ return {src,len,start,cuts,banner,hold,split,game:$('gamePicker')?.dataset.choice||'rings',total:len+hold*cuts.length}
 }
 function frameRect(w,h,y,height,whole){
  const scale=(whole?Math.min:Math.max)(540/w,height/h)
@@ -122,7 +123,10 @@ function draw(t,offset=-1,frame=v,overlay=plan.banner){
  else{
   ctx.save();ctx.translate(-270,0);ctx.scale(2,2);avatar(ctx,t);ctx.restore()
  }
- if(plan.split)ring.draw(ctx,t)
+ if(plan.split){
+  const inset=gameInset($('fit').checked?sourceRect:null)
+  ring.draw(ctx,t,inset)
+ }
  drawTextLayer(ctx,t,offset,$('fit').checked?sourceRect:null)
  if(offset>=0&&plan.banner){
   let h=9.6*clamp(n('height'),40,50);fit(ctx,overlay,480-h/2,h,true)
@@ -161,7 +165,7 @@ function preview(){
  const start=$('auto').checked||web||!file?0:clamp(n('start'),0,Math.max(0,v.duration-.25))
  const duration=file&&!web?Math.min(n('length'),v.duration-start):n('length')
  if(!customTimes)$('times').value=duration<=23?String(Math.max(.1,Math.floor(duration*5)/10)):'23, 50'
- plan=makePlan(start);ring=new Rings(tick);$('demo').hidden=!!plan.src
+ plan=makePlan(start);ring=makeGame(plan.game,tick);$('demo').hidden=!!plan.src
  $('showBanner').hidden=!plan.cuts.length
  $('duration').value=n('length')+' сек';percent($('length'));scrub(0)
 }
@@ -240,6 +244,15 @@ function typeControls(){
 }
 typeControls()
 $('settings').oninput=e=>{
+ if(e.target.name==='game'){
+  selectGame(e.target)
+  if(plan){
+   plan.game=e.target.value
+   ring=makeGame(plan.game,tick)
+   if(!playing)draw(...at(pos))
+  }
+  return
+ }
  typeControls()
  if(['hook','subs','headline','hookSeconds'].includes(e.target.id)){
   if(!playing&&plan)draw(...at(pos))
@@ -407,7 +420,7 @@ $('play').onclick=async()=>{
  try{await sound();await run()}catch(e){stop();status('Не удалось запустить просмотр. '+e.message,true)}
 }
 function recordOne(start,i){
- plan=makePlan(start);ring=new Rings(tick);pos=0;
+ plan=makePlan(start);ring=makeGame(plan.game,tick);pos=0;
  const stream=canvas.captureStream(30);stream.addTrack(mix.stream.getAudioTracks()[0])
  const type=['video/mp4;codecs=avc1.42E033,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));
  if(!type)throw Error('Браузер не поддерживает запись видео. Открой сайт в Safari или Chrome.')
@@ -484,7 +497,7 @@ $('create').onclick=async()=>{
   if(busy){
    stop();record=null;wake?.release();lock(false);cancel=false;forgetJob();sourceLabels();
    if(web){v.preload='auto';remoteClip=false;$('demo').hidden=false;plan=makePlan(0);if(srcURL){v.src=srcURL;v.load()}else{v.removeAttribute('src');v.load()}}
-   canvas.width=540;canvas.height=960;ring=new Rings(tick);scrub(0);
+   canvas.width=540;canvas.height=960;ring=makeGame(plan.game,tick);scrub(0);
    if(listen)listen.gain.value=muted?0:1
   }
  }
@@ -501,4 +514,4 @@ document.addEventListener('visibilitychange' ,()=>{
   if(el)playMedia(el).catch(()=>{status('Нажми «Продолжить» для воспроизведения.',true)})
  }
 })
-setupSize();syncLayout();mode(true);initLink();recoverJob()
+setupGames();setupSize();syncLayout();mode(true);initLink();recoverJob()

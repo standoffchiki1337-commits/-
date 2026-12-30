@@ -115,7 +115,7 @@ async function encodeFrames(source,banner,main,commercial,i){
  const list=sink.samplesAtTimestamps(unique.map(t=>Math.max(source.first,source.origin+plan.start+t)))
  const adSink=banner?new m.VideoSampleSink(banner.video):null
  let adList,previous=-1,from=0,events=[],frame,adFrame
- ring=new Rings(broken=>{if($('sfx').checked)events.push({when:pos,broken})})
+ ring=makeGame(plan.game,broken=>{if($('sfx').checked)events.push({when:pos,broken})})
  try{
   await bounded(output.start())
   for(let k=0;k<frames;k++){

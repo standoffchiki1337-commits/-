@@ -367,9 +367,9 @@ export async function route(req){
   return json({detail:'Проверь параметры клипа.'},400)
  }catch(e){return json({detail:/[а-я]/i.test(e.message)?e.message:'Twitch временно не отвечает. Повтори попытку.'},502)}
 }
-function studioResponse(req){
+function studioResponse(req,game){
  const path=new URL(req.url).pathname
- if(path==='/'||path==='/index.html')return new Response(HTML,{headers:{...headers,'Content-Type':'text/html; charset=utf-8'}})
+ if(path==='/'||path==='/index.html')return new Response(HTML.replace('__GAME__',game),{headers:{...headers,'Content-Type':'text/html; charset=utf-8'}})
  if(path.startsWith('/api/'))return route(req)
  return new Response(null,{status:404})
 }

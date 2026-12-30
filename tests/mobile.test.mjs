@@ -93,13 +93,15 @@ test('Mobile Twitch retries a stalled server assembly with a lower quality strea
 for(const [mode,split,ads] of [['plain',false,false],['banner',false,true],['rings',true,false],['both',true,true]]){
  test('Layout '+mode+' applies to rendered frame, ad timing and settings',()=>{
   let rings=0
-  const screen={setAttribute(){}},ad={},ui={ad:{},sfxrow:{},layoutHint:{},screen,times:{value:'23, 50'},fit:{checked:false}}
+  const screen={setAttribute(){}},ad={},ui={ad:{},sfxrow:{},gamePicker:{dataset:{choice:'snake'}},layoutHint:{},screen,times:{value:'23, 50'},fit:{checked:false}}
   const srcVideo={duration:60},draws=[]
   const env={document:{querySelector:()=>({value:mode})},$:key=>ui[key],v:srcVideo,remoteClip:true,
    n:key=>({length:60,height:45,photo:3})[key],clamp:(t,a,b)=>Math.max(a,Math.min(t,b)),
-   av:{},ad,ring:{draw:()=>rings++},drawTextLayer(){},canvas:{width:540},ctx:{setTransform(){}}}
+   av:{},ad,gameInset:()=>0,ring:{draw:()=>rings++},drawTextLayer(){},canvas:{width:540},ctx:{setTransform(){}}}
   const code=studio.slice(studio.indexOf('function layoutOptions'),studio.indexOf('function updateBar'))
   const api=new Function(...Object.keys(env),'draws',code+';fit=(g,el,y,h)=>draws.push([el,h]);syncLayout();const plan=makePlan();return {plan,draw,at}')(...Object.values(env),draws)
+  assert.equal(ui.gamePicker.hidden,!split)
+  assert.equal(api.plan.game,'snake')
   assert.equal(ui.ad.hidden,!ads)
   assert.equal(ui.sfxrow.hidden,!split)
   assert.equal(api.plan.total,ads?66:60)
