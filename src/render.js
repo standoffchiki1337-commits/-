@@ -158,7 +158,7 @@ async function encodeFrames(source,banner,main,commercial,i){
   interrupted()
   const blob=finish('video/'+ext)
   if(!blob.size)throw Error('Пустой файл')
-  download('Скачать клип '+(i+1)+' · '+ext.toUpperCase()+' · '+(blob.size/1048576).toFixed(1)+' МБ',blob,'ClipRing_'+(i+1)+'.'+ext)
+  download('Скачать клип '+(i+1)+' · '+ext.toUpperCase()+' · '+(blob.size/1048576).toFixed(1)+' МБ',blob,'Clip_by_Artik_'+(i+1)+'.'+ext)
  }finally{
   frame?.close();adFrame?.close()
   const cleanup=[list.return(),adList?.return()]

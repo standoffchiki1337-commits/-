@@ -53,12 +53,19 @@ function layoutOptions(mode){
 function selectedLayout(){
  return document.querySelector('input[name="clipMode"]:checked').value
 }
+function syncFraming(){
+ const hint=$('fitHint')
+ if(hint)hint.textContent=$('fit').checked
+  ?'Вебка в углу остаётся в кадре. Свободное место заполняет размытый фон.'
+  :'Центр видео увеличен. Вебка и другие детали по краям могут обрезаться.'
+}
 function syncLayout(){
+ syncFraming()
  const {split,ads}=layoutOptions(selectedLayout())
  $('ad').hidden=!ads
  $('sfxrow').hidden=!split
- $('screen').setAttribute('aria-label',split?'Видео и шарик внизу':'Видео на весь экран')
- $('layoutHint').textContent=(split?'Видео сверху, шарик снизу.':'Видео на весь экран.')+(ads?' На время баннера видео ставится на паузу.':' Без рекламных пауз.')
+ $('screen').setAttribute('aria-label',split?'Видео сверху и шарик внизу':'Видео без шарика')
+ $('layoutHint').textContent=(split?'Видео сверху, шарик снизу.':'Видео без шарика.')+(ads?' На время баннера видео ставится на паузу.':' Без рекламных пауз.')
 }
 function makePlan(start=0){
  let src=remoteClip||file&&!web?v:null,len=src?Math.min(n('length'),src.duration-start):n('length');
@@ -68,25 +75,55 @@ function makePlan(start=0){
  let hold=banner===av?av.duration:clamp(n('photo'),1,10);
  return {src,len,start,cuts,banner,hold,split,total:len+hold*cuts.length}
 }
-function fit(g,el,y,h,whole){
- const sample=typeof el.draw==="function"&&el.displayWidth;
- const w=sample?el.displayWidth:el.videoWidth||el.naturalWidth||el.width,h0=sample?el.displayHeight:el.videoHeight||el.naturalHeight||el.height;
- if(!w||!h0)return;
- const z=(whole?Math.min:Math.max)(540/w,h/h0);
- g.save();g.beginPath();g.rect(0,y,540,h);g.clip();g.fillStyle='#08091a';g.fillRect(0,y,540,h);
- if(sample)el.draw(g,(540-w*z)/2,y+(h-h0*z)/2,w*z,h0*z)
- else g.drawImage(el,(540-w*z)/2,y+(h-h0*z)/2,w*z,h0*z)
+function frameRect(w,h,y,height,whole){
+ const scale=(whole?Math.min:Math.max)(540/w,height/h)
+ const width=w*scale,visibleHeight=h*scale
+ return {x:(540-width)/2,y:y+(height-visibleHeight)/2,width,height:visibleHeight}
+}
+// A tiny, smoothed copy provides the backdrop without a full-resolution
+// blur pass on mobile. Reuse it and paint the sharp source only once.
+let backdrop
+function paintSource(g,el,sample,rect){
+ const {x,y,width,height}=rect
+ if(sample)el.draw(g,x,y,width,height)
+ else g.drawImage(el,x,y,width,height)
+}
+function fit(g,el,y,h,whole,background=false){
+ const sample=typeof el.draw==='function'&&el.displayWidth
+ const w=sample?el.displayWidth:el.videoWidth||el.naturalWidth||el.width
+ const h0=sample?el.displayHeight:el.videoHeight||el.naturalHeight||el.height
+ if(!w||!h0)return
+ const rect=frameRect(w,h0,y,h,whole)
+ g.save();g.beginPath();g.rect(0,y,540,h);g.clip()
+ g.fillStyle='#0c0b17';g.fillRect(0,y,540,h)
+ if(background&&whole&&(rect.x>.25||rect.y-y>.25)){
+  if(!backdrop){
+   const buffer=document.createElement('canvas')
+   buffer.width=18;buffer.height=32
+   backdrop=buffer.getContext('2d',{alpha:false})
+   backdrop.imageSmoothingQuality='medium'
+  }
+  const bh=Math.round(h/30)
+  backdrop.setTransform(1/30,0,0,1/30,0,0)
+  paintSource(backdrop,el,sample,frameRect(w,h0,0,h,false))
+  g.imageSmoothingEnabled=true
+  g.drawImage(backdrop.canvas,0,0,18,bh,0,y,540,h)
+  g.fillStyle='rgba(10,9,23,.64)';g.fillRect(0,y,540,h)
+ }
+ paintSource(g,el,sample,rect)
  g.restore()
+ return rect
 }
 function draw(t,offset=-1,frame=v,overlay=plan.banner){
  ctx.setTransform(canvas.width/540,0,0,canvas.width/540,0,0)
- if(plan.src)fit(ctx,frame,0,plan.split?480:960,$('fit').checked)
+ let sourceRect
+ if(plan.src)sourceRect=fit(ctx,frame,0,plan.split?480:960,$('fit').checked,true)
  else if(plan.split)avatar(ctx,t)
  else{
   ctx.save();ctx.translate(-270,0);ctx.scale(2,2);avatar(ctx,t);ctx.restore()
  }
  if(plan.split)ring.draw(ctx,t)
- drawTextLayer(ctx,t,offset)
+ drawTextLayer(ctx,t,offset,$('fit').checked?sourceRect:null)
  if(offset>=0&&plan.banner){
   let h=9.6*clamp(n('height'),40,50);fit(ctx,overlay,480-h/2,h,true)
  }
@@ -213,6 +250,11 @@ $('settings').oninput=e=>{
  if(web&&ytKey&&['length','auto','start'].includes(e.target.id))renderYoutube()
  if(e.target.id==='times')customTimes=true
  if(e.target.name==='clipMode')syncLayout()
+ if(e.target.id==='fit'){
+  syncFraming()
+  if(!playing&&plan)draw(...at(pos))
+  return
+ }
  $('manual').hidden=$('auto').checked;$('quantity').hidden=!$('auto').checked;preview()
 }
 $('ytDirect').oninput=()=>{
@@ -383,7 +425,7 @@ function recordOne(start,i){
     const ext=type.includes('mp4')?'mp4':'webm'
     const blob=new Blob(chunks,{type:'video/'+ext})
     if(!blob.size)return fail(Error('Видео не записалось. Попробуй ещё раз.'))
-    download('Скачать клип '+(i+1)+' · '+ext.toUpperCase()+' · '+(blob.size/1048576).toFixed(1)+' МБ',blob,'ClipRing_'+(i+1)+'.'+ext)
+    download('Скачать клип '+(i+1)+' · '+ext.toUpperCase()+' · '+(blob.size/1048576).toFixed(1)+' МБ',blob,'Clip_by_Artik_'+(i+1)+'.'+ext)
     ok()
    }catch(e){fail(e)}
   }

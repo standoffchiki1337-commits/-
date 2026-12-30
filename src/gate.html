@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e0e13"><title>Вход в ClipRing</title>
+<meta name="theme-color" content="#0e0e13"><title>Вход в Clip by Artik</title>
 <link rel="icon" href="logo.svg">
 <style>
 *{box-sizing:border-box}
@@ -20,22 +20,24 @@ input:focus-visible,button:focus-visible{outline:2px solid #bca3ff;outline-offse
 input[readonly]{color:#cebcff}
 .field{position:relative;margin-bottom:18px}
 .field button{cursor:pointer;position:absolute;right:4px;top:4px;bottom:4px;font-size:14px;background:none;color:#c7afff;padding:0 10px}
-.field input{padding-right:105px}
+#password{padding-right:100px}
+.wordmark span{color:#bb9cff}
+#code{font-variant-numeric:tabular-nums}
 #enter{cursor:pointer;background:#7542ea;width:100%;font-weight:650;padding:14px;margin-top:6px}
 #enter:hover{background:#8556f1}button:disabled{opacity:.6}
 #msg{color:#ffb5bd}#msg:not(:empty){margin-bottom:14px}
 small{display:block;color:#b1adbf;font-size:.88rem;margin-top:20px;text-align:center}
 [hidden]{display:none!important}
 </style></head>
-<body><main><header><img src="logo.svg" width="46" alt="">ClipRing</header>
+<body><main><header><img src="logo.svg" width="46" alt=""><span class="wordmark">Clip <span>by Artik</span></span></header>
 <form id="gate">
 <h1 id="heading">Вход в студию</h1>
-<p id="intro">Введи личный код и пароль для ClipRing.</p>
+<p id="intro">Введи свой код и пароль.</p>
 <label for="code">Личный код</label><div class="field"><input required id="code" name="username" autocomplete="username" placeholder="CR-XXXXXXXX" maxlength="11" spellcheck="false" autocapitalize="characters"></div>
 <label for="password">Пароль</label><div class="field"><input id="password" autocapitalize="off" spellcheck="false" name="password" type="password" required autocomplete="current-password" maxlength="128"><button type="button" id="reveal">Показать</button></div>
 <div id="msg" role="alert"></div><button id="enter">Войти</button>
 </form>
-<small id="foot">Нет кода? Попроси его у владельца ClipRing.</small>
+<small id="foot">Нет кода? Попроси его у владельца студии.</small>
 </main>
 <script>
 const get=id=>document.getElementById(id)
@@ -51,7 +53,7 @@ get('gate').onsubmit=async e=>{
   const data=await res.json()
   if(res.ok&&data.ok){location.reload();return}
   msg.textContent=data.detail||'Не удалось войти.'
- }catch{msg.textContent='Не удалось связаться с ClipRing. Проверь интернет.'}
+ }catch{msg.textContent='Не удалось связаться с Clip by Artik. Проверь интернет.'}
  enter.disabled=false
 }
 </script></body></html>

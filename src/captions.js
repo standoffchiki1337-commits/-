@@ -127,7 +127,16 @@ function drawType(g,text,heading,accent){
 }
 const demoCues=groupWords(timedWords(['Да','как','он','выжил?!'].map((text,i)=>({text,timestamp:[i*.45,i*.45+.45]})),2),2)
 let currentText=null
-function drawTextLayer(g,t,adTime){
+function textCenter(split,rect,stacked){
+ const defaultY=split?480:680
+ if(!rect)return defaultY
+ // Keep the text clear of the lower corners of landscape streams.
+ const below=rect.y+rect.height+56
+ if(split)return Math.max(defaultY,below)
+ if(below<=(stacked?820:900))return Math.max(defaultY,below)
+ return defaultY
+}
+function drawTextLayer(g,t,adTime,sourceRect){
  if(adTime>=0)return
  const demo=!plan.src
  const text=busy?currentText:{
@@ -138,14 +147,16 @@ function drawTextLayer(g,t,adTime){
  const show=text.heading&&t<text.seconds
  const time=demo&&!busy?t%2.1:t
  const cue=time>=0&&text.cues.find(c=>time>=c.from&&time<c.to)
- if(!plan.split){g.save();g.translate(0,200)}
+ if(!show&&!cue)return
+ const center=textCenter(plan.split,sourceRect,show&&cue)
+ g.save();g.translate(0,center-480)
  if(show)drawType(g,text.heading,true)
  if(cue){
   const active=cue.words.findLastIndex(w=>w.from<=time)
   g.save();if(show)g.translate(0,84)
   drawType(g,cue.text,false,Math.max(0,active));g.restore()
  }
- if(!plan.split)g.restore()
+ g.restore()
 }
 function srtText(cues,cuts,hold){
  const stamp=t=>new Date(Math.round(t*1000)).toISOString().slice(11,23).replace('.',',')
@@ -234,5 +245,5 @@ async function prepareText(pick,i,extract){
 function offerCaptions(i){
  if(!currentText?.cues.length)return
  const url=URL.createObjectURL(new Blob([srtText(currentText.cues,plan.cuts,plan.hold)],{type:'text/plain;charset=utf-8'}))
- outputs.push(url);link('Скачать субтитры · SRT',url,'ClipRing_'+(i+1)+'.srt')
+ outputs.push(url);link('Скачать субтитры · SRT',url,'Clip_by_Artik_'+(i+1)+'.srt')
 }

@@ -35,7 +35,7 @@ function storeJob(){
    const el=$(key)
    values[key]=el.type==='checkbox'?el.checked:el.value
   }
-  pendingJob={customTimes,layout:selectedLayout(),created:Date.now(),id:web?vod():null,width:exportWidth(),count,focus,values}
+  pendingJob={framingVersion:1,customTimes,layout:selectedLayout(),created:Date.now(),id:web?vod():null,width:exportWidth(),count,focus,values}
   localStorage.setItem(interruptedKey,JSON.stringify(pendingJob))
  }catch{}
 }
@@ -68,7 +68,8 @@ function recoverJob(){
  pendingJob=saved
  for(const key of draftFields){
   const el=$(key),value=saved.values[key]
-  if(el.type==='checkbox')el.checked=value===true
+  if(key==='fit'&&saved.framingVersion!==1)el.checked=true
+  else if(el.type==='checkbox')el.checked=value===true
   else if(typeof value==='string')el.value=value
  }
  if(Number.isInteger(saved.count)&&saved.count>=1&&saved.count<=5)count=saved.count

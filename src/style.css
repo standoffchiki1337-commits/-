@@ -174,3 +174,13 @@ input[role=switch]{flex-shrink:0}
 #logoutAccess{margin-top:10px;color:#ded2ff}
 @media(max-width:600px){#help span{display:none}#help{width:38px;min-height:44px}#help svg{width:22px;height:22px}#openAccess{font-size:14px;padding:0 10px}nav{gap:6px}}
 @media(max-width:350px){#openAccess svg{display:none}}
+
+.wordmark{white-space:nowrap;line-height:1.15}
+.wordmark span{color:#bb9cff}
+#framing{padding:14px 0 0;border-top:1px solid #33333e;margin:16px 0}
+#framing label{min-height:34px;cursor:pointer}
+#framing span{display:inline-flex;align-items:center;gap:9px;font-weight:550}
+#framing svg{color:var(--accent);flex-shrink:0}
+#fitHint{font-size:.875rem;line-height:1.45;margin:6px 0 0;display:block;color:#b9b8cb}
+#framing:has(input:not(:checked)) #fitHint{color:#ffcf91}
+@media(max-width:385px){.brand{font-size:18px;gap:5px}.brand img{width:29px}#openAccess{padding:0 8px}#framing span{font-size:.94rem}}

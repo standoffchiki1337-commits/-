@@ -2,13 +2,13 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ClipRing — вертикальные нарезки</title>
+<title>Clip by Artik — вертикальные нарезки</title>
 <meta name="theme-color" content="#101015">
 <link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
 <script src="rings.js" defer></script><script src="mp4.js" defer></script><script src="twitch.js" defer></script><script src="captions.js" defer></script><script src="render.js" defer></script><script src="mobile.js" defer></script><script src="youtube.js" defer></script><script src="studio.js" defer></script>
 <script src="account.js" defer></script></head>
 <body>
-<header><nav><div class="brand"><img src="logo.svg" width="39" alt="">ClipRing</div>
+<header><nav><div class="brand"><img src="logo.svg" width="39" alt=""><span class="wordmark">Clip <span>by Artik</span></span></div>
 <button id="openAccess"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></svg>Доступ</button>
 <button id="help" aria-label="Как это работает"><i data-i="help"></i><span>Как это работает</span></button></nav></header>
 <main>
@@ -51,6 +51,10 @@
 <label><input type="radio" name="clipMode" value="rings" checked><span><svg aria-hidden="true" viewBox="0 0 28 48"><rect x="1" y="1" width="26" height="46" rx="5" fill="#454158"/><path d="M11 7l8 5-8 5z" fill="#fff"/><path d="M2 25h24v17q0 4-4 4H6q-4 0-4-4Z" fill="#171129"/><circle cx="14" cy="35" r="7" stroke="#ad89ff" stroke-width="2" stroke-dasharray="34 10" fill="none"/><circle cx="15" cy="33" r="2.6" fill="#71e9e9"/></svg>Только СДВГ</span></label>
 <label><input type="radio" name="clipMode" value="plain"><span><svg aria-hidden="true" viewBox="0 0 28 48"><rect x="1" y="1" width="26" height="46" rx="5" fill="#454158"/><path d="M11 19l8 5-8 5z" fill="#fff"/></svg>Только видео</span></label>
 </div><small id="layoutHint" aria-live="polite"></small></fieldset>
+<div id="framing" class="setting">
+<label class="row" for="fit"><span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V4h5m8 0h5v4m0 8v4h-5m-8 0H3v-4"/><rect x="6" y="8" width="12" height="8" rx="1"/></svg>Весь кадр без обрезки</span><input type="checkbox" role="switch" id="fit" checked autocomplete="off" aria-describedby="fitHint"></label>
+<small id="fitHint" aria-live="polite">Вебка в углу остаётся в кадре. По краям появится размытый фон.</small>
+</div>
 <div id="ad" hidden>
 <label id="adPick">Выбрать баннер<input type="file" id="art" accept="image/png,image/jpeg,video/mp4,video/quicktime"></label>
 <small id="adInfo">PNG, JPG или видео до 60 секунд</small>
@@ -77,7 +81,6 @@
 <details class="line"><summary><i data-i="adjust"></i>Дополнительно<i data-i="down"></i></summary>
 <label class="row"><span id="automaticLabel">Автоподбор по звуку</span><input type="checkbox" role="switch" id="auto" checked></label>
 <label id="manual" hidden>Начало, сек<input type="number" id="start" min="0" value="0" step="0.1"></label>
-<label class="row">Показать весь кадр<input type="checkbox" role="switch" id="fit"></label>
 <label class="row" id="sfxrow">Звуки шарика<input type="checkbox" role="switch" id="sfx" checked></label>
 </details>
 </section>
@@ -93,7 +96,7 @@
 </section>
 </div></main>
 <dialog id="guide"><div class="row"><h2>Как это работает</h2><button id="close" aria-label="Закрыть"><i data-i="close"></i></button></div>
-<p><b>С телефона.</b> Выбери запись, которую можно обрабатывать. Файл остаётся в браузере. В режимах с СДВГ под видео появится анимация с шариком. В остальных режимах видео займёт весь экран. Для баннера выбери фото или видео и задай время вставки. Заголовок и субтитры включаются отдельно. В дополнительных настройках можно вернуть края кадра.</p>
+<p><b>С телефона.</b> Выбери запись, которую можно обрабатывать. Файл остаётся в браузере. В режимах с СДВГ под видео появится анимация с шариком. В остальных режимах видео займёт весь экран. Для баннера выбери фото или видео и задай время вставки. Заголовок и субтитры включаются отдельно. «Весь кадр без обрезки» сохраняет края исходной записи. Отключи этот режим, если хочешь приблизить центр видео.</p>
 <p><b>Локальные файлы.</b> Автоподбор ищет всплески громкости. Для файлов свыше 130 МБ или 8 минут, а также при недоступном звуке клипы идут по порядку. В предпросмотре до экспорта показано начало записи. Чтобы указать начало вручную, отключи автоподбор.</p>
 <p><b>Текст на видео.</b> Заголовок появляется на стыке кадров. Сайт использует название клипа зрителя, категорию момента и, если включены субтитры, реплики. Можно ввести свой текст. Пока виден заголовок, реплики идут чуть ниже. Во время рекламы текст скрыт.</p>
 <p><b>Субтитры.</b> Для каждого клипа речь распознаётся на устройстве после нажатия «Создать нарезку». На шумных записях возможны ошибки. Мат в субтитрах, заголовках и SRT заменяется на звёздочку. Оригинальный звук сохраняется. В демо показан пример оформления.</p>
@@ -113,5 +116,5 @@
 <button id="revokeAccess" hidden>Отозвать доступ гостя</button>
 </div>
 <p id="accessError" role="alert"></p>
-<button id="logoutAccess">Выйти из ClipRing</button>
+<button id="logoutAccess">Выйти из Clip by Artik</button>
 </dialog></body></html>

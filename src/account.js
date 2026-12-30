@@ -46,7 +46,7 @@
  })
  el('copyGuest').onclick=act(async()=>{
   try{
-   await navigator.clipboard.writeText('ClipRing\n'+location.origin+'/\nКод '+el('guestCode').textContent+'\nПароль '+el('guestPassword').textContent)
+   await navigator.clipboard.writeText('Clip by Artik\n'+location.origin+'/\nКод '+el('guestCode').textContent+'\nПароль '+el('guestPassword').textContent)
    el('copyGuest').textContent='Скопировано'
   }catch{error.textContent='Выдели и скопируй данные вручную.'}
  })
@@ -55,7 +55,7 @@
   await call('revoke',{});clearSecret();showGuest(null)
  })
  el('logoutAccess').onclick=act(async()=>{
-  if(!confirm('Выйти из ClipRing? Несохранённые нарезки будут потеряны.'))return
+  if(!confirm('Выйти из Clip by Artik? Несохранённые нарезки будут потеряны.'))return
   await call('logout',{});location.reload()
  })
  const verify=()=>{if(!document.hidden)call('status').catch(()=>{})}

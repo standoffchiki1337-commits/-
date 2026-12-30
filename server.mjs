@@ -20,7 +20,7 @@ const server=createServer(async(req,res)=>{
  try{
   if(req.url==='/healthz'&&req.method==='GET'){
    res.writeHead(await store.health()?200:503,{'Cache-Control':'no-store'})
-   return res.end('ClipRing')
+   return res.end('Clip by Artik')
   }
   if(!['GET','POST','HEAD'].includes(req.method)||!/^\/(?![\/\\])/.test(req.url))return res.writeHead(400).end()
   const origin=host?'https://'+host:'http://'+req.headers.host
@@ -51,7 +51,7 @@ const server=createServer(async(req,res)=>{
   await pipeline(Readable.fromWeb(response.body),...(zip?[createGzip({level:4})]:[]),res)
  }catch{
   if(res.headersSent)return res.destroy()
-  res.writeHead(503,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}).end('ClipRing временно недоступен. Повтори попытку.')
+  res.writeHead(503,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'}).end('Clip by Artik временно недоступен. Повтори попытку.')
  }
 })
-server.listen(Number(process.env.PORT||10000),'0.0.0.0',()=>console.log('ClipRing listening'))
+server.listen(Number(process.env.PORT||10000),'0.0.0.0',()=>console.log('Clip by Artik listening'))
