@@ -1,8 +1,14 @@
 ;(()=>{
  const el=id=>document.getElementById(id),panel=el('accessPanel'),error=el('accessError')
+ const ended=el('sessionEnded')
+ ended.oncancel=e=>e.preventDefault()
+ el('returnToLogin').onclick=()=>location.reload()
  async function call(action,body){
   const res=await fetch('/access/'+action,body?{method:'POST',headers:{'Content-Type':'application/json','X-ClipRing':'1'},body:JSON.stringify(body)}:{cache:'no-store'})
-  if(res.status===401||res.redirected){if(action!=='active')location.reload();throw Error('Войди повторно.')}
+  if(res.status===401||res.redirected){
+   if(!ended.open)ended.showModal()
+   throw Error('Войди повторно.')
+  }
   const data=await res.json()
   if(!res.ok)throw Error(data.detail||'Действие недоступно.')
   return data
@@ -130,7 +136,7 @@
  })
  let refreshing=false,pinging=false
  async function refresh(){
-  if(!panel.open||el('ownerTools').hidden||document.hidden||refreshing||issuing)return
+  if(ended.open||!panel.open||el('ownerTools').hidden||document.hidden||refreshing||issuing)return
   const previous=revision
   refreshing=true
   try{
@@ -142,7 +148,7 @@
   finally{refreshing=false}
  }
  async function verify(){
-  if(document.hidden||pinging)return
+  if(ended.open||document.hidden||pinging)return
   pinging=true
   try{await call('active',{})}catch{}finally{pinging=false}
  }

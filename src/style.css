@@ -166,7 +166,7 @@ input[role=switch]{flex-shrink:0}
 #closeAccess{width:42px}
 #ownerTools{border-block:1px solid #393844;padding:18px 0;margin-top:16px}
 #guestName,#guestSearch{width:100%;border:1px solid #474451;background:#111117;border-radius:10px;padding:12px;margin:6px 0 14px}
-#accessPanel .accessPrimary{width:100%;background:#7643eb;border-radius:11px;padding:10px 12px}
+#accessPanel .accessPrimary,#sessionEnded .accessPrimary{width:100%;background:#7643eb;border-radius:11px;padding:10px 12px}
 #accessPanel .notes{font-size:.91rem;line-height:1.45;color:#c6c2d4}
 #guestDetails{background:#111117;border-radius:12px;padding:14px;margin-bottom:12px}
 #guestDetails code{display:block;font-size:1rem;color:#d6c6ff;overflow-wrap:anywhere;user-select:all;margin-bottom:8px}

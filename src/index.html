@@ -119,7 +119,7 @@
 <p id="presenceNote" class="notes" hidden>Пока студия открыта на экране, владелец видит твой статус «Онлайн».</p>
 <div id="ownerTools" hidden>
 <div class="row"><h3>Гости</h3><span id="guestState" aria-live="polite"></span></div>
-<p class="notes">У каждого гостя свой код и пароль. После первого входа они привязаны к одному браузеру.</p>
+<p class="notes">У каждого гостя свой код и пароль. Гость может войти с любого устройства. Новый вход завершает предыдущий сеанс.</p>
 <form id="issueForm">
 <label for="guestName">Имя или ник <span>· по желанию</span></label>
 <input id="guestName" type="text" autocomplete="off" maxlength="40" placeholder="Например, Саша">
@@ -141,4 +141,10 @@
 </div>
 <p id="accessError" role="alert"></p>
 <button id="logoutAccess">Выйти из Clip by Artik</button>
+</dialog>
+<dialog id="sessionEnded" aria-labelledby="endedTitle">
+<h2 id="endedTitle">Сеанс завершён</h2>
+<p>Возможно, ты вошёл на другом устройстве или срок сеанса истёк. Если владелец не отозвал доступ, войди с тем же кодом и паролем.</p>
+<p class="notes">При обновлении страницы несохранённые нарезки пропадут.</p>
+<button class="accessPrimary" id="returnToLogin">Перейти ко входу</button>
 </dialog></body></html>

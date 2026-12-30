@@ -101,11 +101,11 @@ export async function accessGate(req,env,studio,gateHTML){
    const login={token:digest(session),until:Date.now()+86400000,account:user.hash}
    if(user===owner)state.ownerLogin=login
    else{
-    if(user.device&&!same(user.device,digest(device)))return denied('Код уже привязан к другому браузеру. Попроси владельца выдать новый.',403)
-    const binding=user.device?device:random(48)
+    // Replace both verifiers atomically. Only the latest login remains valid.
+    const binding=random(48)
     user.device=digest(binding)
     user.login=login
-    cookies.push(cookie(deviceName,binding,31536000))
+    cookies.push(cookie(deviceName,binding,86400))
    }
    return result({ok:true},200,cookies)
   })
@@ -149,7 +149,9 @@ export async function accessGate(req,env,studio,gateHTML){
    if(!account)return denied()
    if(account===owner)delete current.ownerLogin
    else delete account.login
-   return result({ok:true},200,[cookie(cookieName,'',0)])
+   const clear=[cookie(cookieName,'',0)]
+   if(account!==owner)clear.push(cookie(deviceName,'',0))
+   return result({ok:true},200,clear)
   })
  }
  if(user!==owner)return denied('Только для владельца.',403)

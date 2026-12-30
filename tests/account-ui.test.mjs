@@ -66,4 +66,11 @@ test('Owner panel issues, copies, filters and revokes an individual code. Guest 
  assert.equal(ids.guestList.children.length,0)
  await click(ids.onlyOnline)
  assert.match(ids.guestList.children[0].children[0].children[1].textContent,/Не в сети/)
+ await click(ids.closeAccess)
+ await login(...pairs[1])
+ const previous=cookie
+ await login(...pairs[1])
+ cookie=previous
+ await timers[25000]()
+ assert.equal(ids.sessionEnded.open,true)
 })
