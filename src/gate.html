@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0e13"><title>Вход в ClipRing</title>
+<link rel="icon" href="logo.svg">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#0e0e13;color:#faf9ff}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(ellipse at 50% 35%,#241c3d,transparent 58%)}
+main{width:min(100%,420px);min-width:0}
+header{display:flex;align-items:center;justify-content:center;gap:8px;font-size:26px;font-weight:750;letter-spacing:-.8px;margin:0 0 24px}
+form{padding:clamp(20px,6vw,32px);border:1px solid #383542;border-radius:22px;background:#19191f;box-shadow:0 14px 54px #05040a5c}
+h1{font-size:1.55rem;letter-spacing:-.6px;line-height:1.2;margin:0}
+p{margin:10px 0 24px;color:#c4c1d0}
+label{display:block;font-size:.94rem;margin-bottom:7px;font-weight:550}
+button,input{font:inherit;color:inherit;border:0;border-radius:11px}
+input{display:block;padding:13px;width:100%;background:#101015;border:1px solid #403c4b}
+input:focus-visible,button:focus-visible{outline:2px solid #bca3ff;outline-offset:2px}
+#code{letter-spacing:1.3px;text-transform:uppercase;font-weight:600}
+input[readonly]{color:#cebcff}
+.field{position:relative;margin-bottom:18px}
+.field button{cursor:pointer;position:absolute;right:4px;top:4px;bottom:4px;font-size:14px;background:none;color:#c7afff;padding:0 10px}
+.field input{padding-right:105px}
+#enter{cursor:pointer;background:#7542ea;width:100%;font-weight:650;padding:14px;margin-top:6px}
+#enter:hover{background:#8556f1}button:disabled{opacity:.6}
+#msg{color:#ffb5bd}#msg:not(:empty){margin-bottom:14px}
+small{display:block;color:#b1adbf;font-size:.88rem;margin-top:20px;text-align:center}
+[hidden]{display:none!important}
+</style></head>
+<body><main><header><img src="logo.svg" width="46" alt="">ClipRing</header>
+<form id="gate">
+<h1 id="heading">Вход в студию</h1>
+<p id="intro">Введи личный код и пароль для ClipRing.</p>
+<label for="code">Личный код</label><div class="field"><input required id="code" name="username" autocomplete="username" placeholder="CR-XXXXXXXX" maxlength="11" spellcheck="false" autocapitalize="characters"></div>
+<label for="password">Пароль</label><div class="field"><input id="password" autocapitalize="off" spellcheck="false" name="password" type="password" required autocomplete="current-password" maxlength="128"><button type="button" id="reveal">Показать</button></div>
+<div id="msg" role="alert"></div><button id="enter">Войти</button>
+</form>
+<small id="foot">Нет кода? Попроси его у владельца ClipRing.</small>
+</main>
+<script>
+const get=id=>document.getElementById(id)
+const code=get('code'),password=get('password'),enter=get('enter'),msg=get('msg')
+get('reveal').onclick=()=>{
+ password.type=password.type==='text'?'password':'text'
+ get('reveal').textContent=password.type==='text'?'Скрыть':'Показать'
+}
+get('gate').onsubmit=async e=>{
+ e.preventDefault();msg.textContent='';enter.disabled=true
+ try{
+  const res=await fetch('/access/login',{method:'POST',headers:{'Content-Type':'application/json','X-ClipRing':'1'},body:JSON.stringify({code:code.value,password:password.value})})
+  const data=await res.json()
+  if(res.ok&&data.ok){location.reload();return}
+  msg.textContent=data.detail||'Не удалось войти.'
+ }catch{msg.textContent='Не удалось связаться с ClipRing. Проверь интернет.'}
+ enter.disabled=false
+}
+</script></body></html>

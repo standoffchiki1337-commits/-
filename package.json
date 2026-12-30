@@ -1,0 +1,8 @@
+{
+ "name":"clipring-standalone",
+ "private":true,
+ "type":"module",
+ "engines":{"node":"24.x"},
+ "scripts":{"build":"node build.mjs","start":"node server.mjs","test":"node --test tests/*.test.mjs"},
+ "dependencies":{"redis":"^5.8.2"}
+}

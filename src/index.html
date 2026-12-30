@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ClipRing — вертикальные нарезки</title>
+<meta name="theme-color" content="#101015">
+<link rel="icon" href="logo.svg"><link rel="stylesheet" href="style.css">
+<script src="rings.js" defer></script><script src="mp4.js" defer></script><script src="twitch.js" defer></script><script src="captions.js" defer></script><script src="render.js" defer></script><script src="mobile.js" defer></script><script src="youtube.js" defer></script><script src="studio.js" defer></script>
+<script src="account.js" defer></script></head>
+<body>
+<header><nav><div class="brand"><img src="logo.svg" width="39" alt="">ClipRing</div>
+<button id="openAccess"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v3"/></svg>Доступ</button>
+<button id="help" aria-label="Как это работает"><i data-i="help"></i><span>Как это работает</span></button></nav></header>
+<main>
+<h1>Создать нарезку</h1>
+<div id="recovered" class="row" role="status" hidden><span id="recoveredNote"></span><button id="dismissDraft" aria-label="Закрыть сообщение"><i data-i="close"></i></button></div>
+<div id="workspace">
+<section id="source">
+<div class="row"><h2><i data-i="video"></i>Источник</h2>
+<div class="tabs"><button id="local" aria-pressed="true"><i data-i="file"></i>Файл</button><button id="external" aria-pressed="false"><i data-i="link"></i>Ссылка</button></div></div>
+<div id="upload">
+<label id="drop" tabindex="0" role="button" for="file">
+<svg width="84" height="66" viewBox="0 0 94 76" aria-hidden="true">
+<defs><linearGradient id="a" x2=".3" y2="1"><stop stop-color="#b39aff"/><stop offset="1" stop-color="#693ce3"/></linearGradient><linearGradient id="b" x2=".2" y2="1"><stop stop-color="#ad8bff"/><stop offset="1" stop-color="#7346ed"/></linearGradient></defs>
+<g transform="rotate(-8 47 38)"><path fill="url(#a)" d="M10 58V16Q10 10 16 10H36L44 18H76Q82 18 82 24V58Z"/><rect x="17" y="21" width="58" height="32" rx="4" fill="#ddd4ff" transform="rotate(4 46 37)"/><path fill="url(#b)" stroke="#c3a9ff" stroke-width="1" d="M10 59L6 33Q5 28 11 28H82Q88 28 87 34L82 60Q81 66 75 66H17Q11 66 10 59Z"/><path fill="white" d="M41 39Q41 37 43 38L55 45Q57 46 55 48L43 55Q41 56 41 54Z"/></g></svg>
+<strong id="fileName">Выбрать видео</strong><small id="fileInfo">или перетащи сюда MP4, MOV или WebM</small></label>
+<input id="file" type="file" accept="video/*,.mov,.mp4,.webm" hidden>
+</div>
+<div id="web" hidden><label for="url">Ссылка на YouTube или Twitch</label><input id="url" type="url" inputmode="url" placeholder="youtu.be/… или twitch.tv/videos/…" autocomplete="off">
+<small id="recordInfo" aria-live="polite"></small>
+<div id="youtubeBox" hidden>
+<div id="ytGraph" aria-label="График повторных просмотров" role="img" hidden></div>
+<div id="ytClips" aria-live="polite"></div><div id="ytEmbed" hidden></div>
+<small id="ytFileInfo"></small>
+<details id="ytRemote"><summary>Добавить ссылку на MP4</summary>
+<label for="ytDirect">Прямая ссылка на тот же ролик</label>
+<input id="ytDirect" type="url" inputmode="url" autocomplete="off" placeholder="https://…/video.mp4">
+<small>Нужен MP4 с H.264 и AAC. Хостинг должен разрешать браузеру читать файл по частям. Ссылка не сохраняется.</small>
+</details><button type="button" id="ytAttach">Выбрать оригинал</button>
+<input type="file" id="ytFile" hidden accept="video/*,.mp4,.mov,.webm">
+</div>
+<div id="focusBox"><label>Какие моменты искать</label>
+<div class="tabs" id="focus"><button data-mode="all" aria-pressed="true">Все</button><button data-mode="fight">Споры</button><button data-mode="fun">Юмор</button><button data-mode="wow">Реакции</button></div></div>
+<small id="remoteInfo">Twitch · клипы и чат. YouTube · пересмотры и главы. Не закрывай страницу до сохранения клипа.</small></div>
+</section>
+<section id="settings">
+<h2><i data-i="tune"></i>Настройки</h2>
+<fieldset id="layouts"><legend>Формат нарезки</legend><div class="layoutGrid">
+<label><input type="radio" name="clipMode" value="banner"><span><svg aria-hidden="true" viewBox="0 0 28 48"><rect x="1" y="1" width="26" height="46" rx="5" fill="#454158"/><path d="M11 7l8 5-8 5z" fill="#fff"/><rect x="0" y="18" width="28" height="12" rx="3" fill="#ffcd69"/><path stroke="#62421b" stroke-width="2" d="M6 22h16M6 26h11"/></svg>Просто баннер</span></label>
+<label><input type="radio" name="clipMode" value="both"><span><svg aria-hidden="true" viewBox="0 0 28 48"><rect x="1" y="1" width="26" height="46" rx="5" fill="#454158"/><path d="M11 7l8 5-8 5z" fill="#fff"/><path d="M2 25h24v17q0 4-4 4H6q-4 0-4-4Z" fill="#171129"/><circle cx="14" cy="35" r="7" stroke="#ad89ff" stroke-width="2" stroke-dasharray="34 10" fill="none"/><circle cx="15" cy="33" r="2.6" fill="#71e9e9"/><rect x="0" y="18" width="28" height="12" rx="3" fill="#ffcd69"/><path stroke="#62421b" stroke-width="2" d="M6 22h16M6 26h11"/></svg>Баннер + СДВГ</span></label>
+<label><input type="radio" name="clipMode" value="rings" checked><span><svg aria-hidden="true" viewBox="0 0 28 48"><rect x="1" y="1" width="26" height="46" rx="5" fill="#454158"/><path d="M11 7l8 5-8 5z" fill="#fff"/><path d="M2 25h24v17q0 4-4 4H6q-4 0-4-4Z" fill="#171129"/><circle cx="14" cy="35" r="7" stroke="#ad89ff" stroke-width="2" stroke-dasharray="34 10" fill="none"/><circle cx="15" cy="33" r="2.6" fill="#71e9e9"/></svg>Только СДВГ</span></label>
+<label><input type="radio" name="clipMode" value="plain"><span><svg aria-hidden="true" viewBox="0 0 28 48"><rect x="1" y="1" width="26" height="46" rx="5" fill="#454158"/><path d="M11 19l8 5-8 5z" fill="#fff"/></svg>Только видео</span></label>
+</div><small id="layoutHint" aria-live="polite"></small></fieldset>
+<div id="ad" hidden>
+<label id="adPick">Выбрать баннер<input type="file" id="art" accept="image/png,image/jpeg,video/mp4,video/quicktime"></label>
+<small id="adInfo">PNG, JPG или видео до 60 секунд</small>
+<label>Моменты вставки, сек<input type="text" id="times" value="23, 50"></label>
+<div class="pair"><label id="photoLine">Показ фото, сек<input type="number" id="photo" min="1" max="10" value="3"></label>
+<label>Высота, %<input type="number" id="height" min="40" max="50" value="45"></label></div>
+<button id="showBanner" type="button" hidden>Посмотреть вставку</button></div>
+<div class="setting"><div class="row"><label for="length">Длительность клипа</label><output for="length" id="duration">60 сек</output></div>
+<input type="range" min="10" max="90" value="60" step="5" id="length"></div>
+<div class="setting row" id="quantity"><span>Количество клипов</span><div class="tabs" id="count" aria-label="Количество клипов">
+<button aria-pressed="true">1</button><button>2</button><button>3</button><button>4</button><button>5</button></div></div>
+<div class="setting" id="resolutionBox">
+<div class="row"><span>Экспорт</span><div id="resolution" class="tabs" role="group" aria-label="Ширина клипа">
+<button data-width="540">540p</button><button data-width="720">720p</button><button data-width="1080">1080p</button>
+</div></div><small id="resolutionHint" aria-live="polite"></small></div>
+<div class="line"><label class="row" for="hook"><span><i data-i="type"></i>Автозаголовок</span><input id="hook" type="checkbox" role="switch" checked></label>
+<div class="typeOptions" id="hookOptions">
+<input id="headline" aria-label="Свой заголовок" placeholder="Автоматически или напиши свой" maxlength="46" type="text" autocomplete="off">
+<div class="row"><label for="hookSeconds">Показывать в начале</label><output id="hookTime" for="hookSeconds">3 сек</output></div>
+<input type="range" min="1" max="8" value="3" id="hookSeconds">
+</div></div>
+<div class="line"><label class="row" for="subs"><span><i data-i="cc"></i>Автосубтитры</span><input id="subs" type="checkbox" role="switch"></label>
+<div class="typeOptions" id="subOptions" hidden><small>Русская речь · подсветка слов · файл SRT. При первом запуске загрузится модель речи. Если она не ответит, монтаж продолжится без субтитров. Мат в тексте автоматически заменяется на *. Звук остаётся без изменений.</small></div></div>
+<details class="line"><summary><i data-i="adjust"></i>Дополнительно<i data-i="down"></i></summary>
+<label class="row"><span id="automaticLabel">Автоподбор по звуку</span><input type="checkbox" role="switch" id="auto" checked></label>
+<label id="manual" hidden>Начало, сек<input type="number" id="start" min="0" value="0" step="0.1"></label>
+<label class="row">Показать весь кадр<input type="checkbox" role="switch" id="fit"></label>
+<label class="row" id="sfxrow">Звуки шарика<input type="checkbox" role="switch" id="sfx" checked></label>
+</details>
+</section>
+<div id="action"><button class="primary" id="create"><i data-i="magic"></i><span>Создать нарезку</span></button>
+<progress id="progress" max="1" value="0" hidden></progress><div role="status" id="status"></div>
+<button type="button" id="skipSpeech" hidden>Продолжить без субтитров</button><div id="results"></div></div>
+<section id="preview">
+<div class="row"><h2><i data-i="screen"></i>Предпросмотр</h2><span class="format"><i data-i="phone"></i>9:16</span></div>
+<div id="stage">
+<div id="frame"><canvas width="540" height="960" id="screen" aria-label="Видео сверху и анимация с шариком снизу"></canvas><span id="demo">ДЕМО</span></div>
+</div>
+<div class="controls"><button id="play" aria-label="Воспроизвести"><i data-i="play"></i></button><span id="now">0:00</span><input type="range" id="seek" min="0" max="60" value="0" step=".05" aria-label="Позиция"><span id="end">1:00</span><button aria-label="Включить звук" id="mute"><i data-i="silent"></i></button><button aria-label="Увеличить" id="full"><i data-i="full"></i></button></div>
+</section>
+</div></main>
+<dialog id="guide"><div class="row"><h2>Как это работает</h2><button id="close" aria-label="Закрыть"><i data-i="close"></i></button></div>
+<p><b>С телефона.</b> Выбери запись, которую можно обрабатывать. Файл остаётся в браузере. В режимах с СДВГ под видео появится анимация с шариком. В остальных режимах видео займёт весь экран. Для баннера выбери фото или видео и задай время вставки. Заголовок и субтитры включаются отдельно. В дополнительных настройках можно вернуть края кадра.</p>
+<p><b>Локальные файлы.</b> Автоподбор ищет всплески громкости. Для файлов свыше 130 МБ или 8 минут, а также при недоступном звуке клипы идут по порядку. В предпросмотре до экспорта показано начало записи. Чтобы указать начало вручную, отключи автоподбор.</p>
+<p><b>Текст на видео.</b> Заголовок появляется на стыке кадров. Сайт использует название клипа зрителя, категорию момента и, если включены субтитры, реплики. Можно ввести свой текст. Пока виден заголовок, реплики идут чуть ниже. Во время рекламы текст скрыт.</p>
+<p><b>Субтитры.</b> Для каждого клипа речь распознаётся на устройстве после нажатия «Создать нарезку». На шумных записях возможны ошибки. Мат в субтитрах, заголовках и SRT заменяется на звёздочку. Оригинальный звук сохраняется. В демо показан пример оформления.</p>
+<p><b>Экспорт.</b> Не закрывай и не обновляй страницу. В совместимом режиме оставь её на экране. Скорость зависит от устройства. Сохрани каждый клип отдельно. Если страница перезагрузится во время монтажа, сайт попробует вернуть настройки в течение двух часов. Файлы нужно выбрать заново. Формат зависит от браузера.</p>
+<p><b>По ссылке YouTube.</b> Вставь ссылку на видео, Shorts или запись эфира. Выбери длительность и количество. Когда доступен график пересмотров, сайт находит его пики и оставляет время на реакцию. Нажми на время для просмотра отрывка. Без графика сайт ищет главы и смены сцен в превью. Если подсказок нет, предлагает отрывки из разных частей записи. Ссылки открывают плеер YouTube. Для экспорта сервер запрашивает нужные части открытых дорожек видео и звука. Если площадка их не отдаёт, можно добавить оригинал. Если длительность файла сильно отличается, автоподбор использует сам файл.</p>
+<p><b>По ссылке Twitch.</b> Вставь адрес доступной записи и нажми «Создать нарезку». Сайт подбирает эпизоды по популярности и названиям клипов зрителей, а также сообщениям чата в выбранных местах. Если хочешь вырезать конкретный момент, отключи автоподбор и задай начало в секундах.</p>
+<p><b>Ограничения.</b> Нужна общедоступная сохранённая запись Twitch в формате MP4 или MPEG-TS. Формат определяется автоматически. Отключённый Twitch звук останется отключённым. Используй записи, которые можно обрабатывать.</p>
+</dialog><video id="video" playsinline muted preload="auto" hidden></video><video id="adVideo" playsinline muted preload="auto" hidden></video>
+<dialog id="accessPanel" aria-labelledby="accessTitle">
+<div class="row"><h2 id="accessTitle">Доступ</h2><button id="closeAccess" aria-label="Закрыть"><i data-i="close"></i></button></div>
+<p id="userCode"></p>
+<div id="ownerTools" hidden>
+<h3>Гостевой доступ</h3><p id="guestState"></p>
+<p class="notes">Передай код и пароль одному человеку. После первого входа они будут работать только в его браузере. Для смены телефона или браузера отзови доступ и создай новую пару.</p>
+<form id="issueForm"><button class="accessPrimary">Создать код и пароль</button></form>
+<div id="guestDetails" hidden><p>Сохрани данные сейчас. Пароль виден только один раз.</p>Код<code id="guestCode"></code>Пароль<code id="guestPassword"></code><button id="copyGuest" class="accessPrimary">Скопировать код и пароль</button></div>
+<button id="revokeAccess" hidden>Отозвать доступ гостя</button>
+</div>
+<p id="accessError" role="alert"></p>
+<button id="logoutAccess">Выйти из ClipRing</button>
+</dialog></body></html>
