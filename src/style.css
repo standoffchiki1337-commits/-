@@ -466,7 +466,7 @@ dialog::backdrop{background:#020303a8;backdrop-filter:blur(4px)}
 #source{border-bottom:1px solid var(--border)}
 #source h2{font-size:19px}
 #source .tabs{font-size:14px}
-#source .tabs button{padding-inline:13px}
+#source>.row .tabs button{padding-inline:13px}
 #web{padding:14px 0 0}
 #web .entry{position:relative}
 .entry i{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--dim);pointer-events:none}
@@ -531,8 +531,8 @@ dialog::backdrop{background:#020303a8;backdrop-filter:blur(4px)}
  #source>.row{grid-column:2;grid-row:1}
  #source h2{display:none}
  #source .tabs{background:transparent;padding:0}
- #source .tabs button[aria-pressed=true]{display:none}
- #source .tabs button{display:flex;gap:6px;height:44px;font-size:14px;border:1px solid #404144;background:#242527;color:#f2f2f2;border-radius:7px;padding-inline:12px}
+ #source>.row .tabs button[aria-pressed=true]{display:none}
+ #source>.row .tabs button{display:flex;gap:6px;height:44px;font-size:14px;border:1px solid #404144;background:#242527;color:#f2f2f2;border-radius:7px;padding-inline:12px}
  #source .tabs i{display:flex}
  #web,#upload{grid-column:1;grid-row:1;min-width:0;padding:0}
  #web .entry i{left:10px}
@@ -570,7 +570,7 @@ dialog::backdrop{background:#020303a8;backdrop-filter:blur(4px)}
  #web #url::placeholder{font-size:13px}
  .layoutGrid span,.gameGrid span{font-size:12px}
  #action{column-gap:9px}#create{font-size:15px}
- #source .tabs button{padding-inline:9px}
+ #source>.row .tabs button{padding-inline:9px}
  #panes button{gap:4px}
 }
 @media(prefers-reduced-motion:reduce){#drawer[open]{animation:none}}
@@ -598,7 +598,7 @@ html{scroll-padding-bottom:102px}
  .gameGrid span{padding-bottom:6px}
  #gamePicker{margin-top:15px}
  #framing{margin-top:18px}
- #source .tabs button{padding-inline:10px}
+ #source>.row .tabs button{padding-inline:10px}
  #layouts legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
  #web #url::placeholder{font-size:14px}
  #toast{font-size:14px}
@@ -629,3 +629,20 @@ html{scroll-padding-bottom:102px}
  #source:has(#url:not(:placeholder-shown))>.row{justify-content:flex-end}
  #source:has(#url:not(:placeholder-shown)) h2{display:block;margin-right:auto;font-size:16px}
 }
+
+#twitchTools{margin:12px 0 0;font-size:14px}
+#twitchTools button{background:#292a2d;color:white;border:1px solid #47484a;min-height:42px;padding:0 12px;border-radius:7px;flex-shrink:0}
+#twitchTools button:disabled{opacity:.55}
+#findMoments{width:100%;font-weight:550}
+#moments:not(:empty){margin-top:13px}
+#moments>div{display:flex;justify-content:space-between;align-items:center;gap:6px;border-top:1px solid var(--border);padding:10px 0}
+#twitchTools small{margin:3px 0 6px;line-height:1.35}
+#twitchTools a{font:14px var(--mono);letter-spacing:-.3px;color:#ff945e;text-underline-offset:3px;display:inline-block;padding-block:6px}
+#pickedTime .row{margin-top:9px;flex-wrap:wrap}
+#pickedTime strong{font-size:15px}
+#pickedTime button{padding-inline:9px}
+@media(max-width:379px){#twitchTools a{font-size:12px}#pickedTime .row{gap:4px}#pickedTime button{font-size:13px;padding:0 6px}}
+
+#focus button{min-width:0;min-height:40px;padding-inline:2px}
+#focus [aria-pressed=true]{color:#ffac88;background:#38271f;box-shadow:inset 0 0 0 1px #da693f}
+@media(max-width:359px){#focus button{font-size:13px}}

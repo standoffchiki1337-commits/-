@@ -520,4 +520,4 @@ document.addEventListener('visibilitychange' ,()=>{
   if(el)playMedia(el).catch(()=>{status('Нажми «Продолжить» для воспроизведения.',true)})
  }
 })
-setupGames();setupSize();syncLayout();mode(true);initLink();recoverJob()
+setupGames();setupSize();syncLayout();mode(true);setupFinder();initLink();recoverJob();updateFinder()

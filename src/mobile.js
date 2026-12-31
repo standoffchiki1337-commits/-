@@ -54,6 +54,9 @@ function forgetJob(){
  $('recovered').hidden=true
 }
 function recoverJob(){
+ // An explicit shared time takes priority over an interrupted export.
+ const requested=new URLSearchParams(location.hash.slice(1))
+ if(/^\d{1,15}$/.test(requested.get('vod'))&&/^\d{1,6}$/.test(requested.get('start')))return
  let saved
  try{
   saved=JSON.parse(localStorage.getItem(interruptedKey))
