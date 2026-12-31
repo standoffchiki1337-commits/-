@@ -1,4 +1,78 @@
 'use strict';
+// The same print appears on the sign-in screen and in the empty monitor.
+// Draw the ridges once, at display resolution, and reuse them during playback.
+function makePrint(size=1000){
+ const canvas=document.createElement('canvas')
+ canvas.width=canvas.height=size
+ const p=canvas.getContext('2d',{alpha:false})
+ p.scale(size/1000,size/1000)
+ let seed=812
+ function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+ function disk(x,y,r,c){p.fillStyle=c;p.beginPath();p.arc(x,y,r,0,Math.PI*2);p.fill()}
+ function path(points,c){
+  p.fillStyle=c;p.beginPath()
+  for(const [x,y] of points)p.lineTo(x,y)
+  p.closePath();p.fill()
+ }
+ const sky=p.createLinearGradient(0,0,0,660)
+ sky.addColorStop(0,'#101114');sky.addColorStop(.52,'#313033');sky.addColorStop(1,'#e4b7a0')
+ p.fillStyle=sky;p.fillRect(0,0,1000,1000)
+ for(let i=0;i<790;i++)disk(random()*1000,random()*550,random()**4*1.6+.24,'#fff9e6aa')
+ const sun=p.createLinearGradient(0,166,0,621)
+ sun.addColorStop(0,'#ff4516');sun.addColorStop(.62,'#ff6a26');sun.addColorStop(1,'#ffc079')
+ disk(541,458,284,sun)
+ p.save();p.beginPath();p.arc(541,458,284,0,Math.PI*2);p.clip()
+ for(let i=0;i<500;i++){
+  const y=170+random()*580
+  p.fillStyle=random()>.5?'#ffe9c508':'#5e18060b'
+  p.fillRect(220+random()*600,y,random()*180,random()*3)
+ }
+ p.restore()
+ function jag(a,b,noise,out){
+  if(b[0]-a[0]<1.1){out.push(a);return}
+  const mid=[(a[0]+b[0])/2,(a[1]+b[1])/2+(random()-.5)*noise]
+  jag(a,mid,noise*.63,out);jag(mid,b,noise*.63,out)
+ }
+ function ridge(knots,base,snow,depth){
+  const pts=[]
+  for(let i=1;i<knots.length;i++)jag(knots[i-1],knots[i],Math.min(75,(knots[i][0]-knots[i-1][0])*.42),pts)
+  pts.push(knots.at(-1))
+  path([...pts,[1000,1000],[0,1000]],base)
+  p.save();p.clip()
+  for(let i=1;i<pts.length;i++){
+   const [x,y]=pts[i],near=pts[Math.max(0,i-18)]
+   const side=x<528?1:-1
+   const lit=Math.max(0,Math.min(1,.4+side*(y-near[1])/20))
+   const length=(.1+random()*.9)*depth*lit
+   const dx=length*side*(.45+random()*.55)
+   p.globalAlpha=.16+random()*.56
+   path([[x-1,y],[x+3,y-3],[x+dx*.5+3,y+length*.36],[x+dx,y+length],[x+dx*.45,y+length*.38]],snow)
+  }
+  p.restore()
+ }
+ ridge([[0,541],[180,421],[350,554],[440,483],[544,588],[724,408],[800,468],[1000,322]],'#ab6551','#ffe4c1',91)
+ ridge([[0,436],[68,472],[181,358],[278,469],[305,459],[438,566],[552,640],[680,553],[761,563],[978,467],[1000,479]],'#6c4640','#fed0a3',148)
+ ridge([[0,382],[118,506],[155,491],[393,633],[566,688],[659,602],[734,541],[872,361],[923,425],[1000,456]],'#3a3031','#f5b995',175)
+ ridge([[0,470],[102,570],[208,603],[262,580],[428,700],[556,751],[771,633],[1000,487]],'#211f24','#96584a',115)
+ ridge([[0,654],[240,746],[432,843],[664,753],[850,718],[1000,610]],'#15171b','#63504b',90)
+ ridge([[0,753],[79,708],[220,711],[338,660],[396,636],[453,643],[487,661],[510,662],[542,691],[617,803],[815,884],[1000,789]],'#0b0c0e','#484347',80)
+ const ink='#090a0d'
+ p.fillStyle=ink
+ p.save();p.translate(408,642)
+ disk(3,-59,6,ink)
+ path([[-7,-51],[3,-55],[9,-52],[12,-24],[7,-21],[10,0],[4,0],[0,-19],[-5,1],[-12,2],[-7,-27],[-9,-33],[-14,-32],[-12,-48]],ink)
+ path([[7,-49],[12,-47],[16,-32],[22,-37],[24,-34],[15,-26],[8,-35]],ink)
+ p.fillRect(22,-39,1.8,43)
+ path([[0,-54],[-21,-53],[-36,-59],[-21,-51],[0,-49]],'#ff4a1f')
+ p.restore()
+ const image=p.getImageData(0,0,size,size),data=image.data
+ for(let i=0;i<data.length;i+=4){
+  const grain=(random()+random()-1)*(data[i]<27?17:40)
+  for(let j=0;j<3;j++)data[i+j]+=grain
+ }
+ p.resetTransform();p.putImageData(image,0,0)
+ return canvas
+}
 const tau=2*Math.PI;
 function fill(g,c){g.fillStyle=c;g.fill()}
 function box(g,x,y,w,h,r,c){g.beginPath();g.roundRect(x,y,w,h,r);fill(g,c)}
@@ -7,48 +81,24 @@ function line(g,points,width,c){
  g.beginPath();points.forEach(([x,y])=>g.lineTo(x,y));g.strokeStyle=c;g.lineWidth=width;g.stroke()
 }
 function grad(g,colors,...coords){let f=coords.length===4?g.createLinearGradient(...coords):g.createRadialGradient(...coords);colors.forEach((v,i)=>f.addColorStop(i/(colors.length-1),v));return f}
+let printFrame
 function avatar(g,t){
- g.save();g.lineCap='round';g.lineJoin='round';
- box(g,0,0,540,480,0,grad(g,['#261c58','#131334','#101229'],0,0,540,390))
- for(let i=0;i<16;i++)box(g,i*36,0,26,480,4,'#35266766')
- for(let i=0;i<2;i++){
-  const c=i?'#45cfff':'#f55de6',x=i?457:70;
-  g.shadowColor=c;g.shadowBlur=14;
-  line(g,[[x-52,166],[x+43,71],[x+22,71],[x+48,44]],6,c)
-  line(g,[[x-54,208],[x+26,128]],5,c);g.shadowBlur=0;
-  box(g,x-59,237,118,184,15,'#0e0c23');oval(g,x,300,42,42,'#49377e');oval(g,x,300,36,36,'#161333');oval(g,x,300,25,25,'#281f55');oval(g,x,300,14,14,'#41318a');
+ printFrame??=makePrint(810)
+ g.save();g.beginPath();g.rect(0,0,540,480);g.clip()
+ const w=540+28*(1-Math.cos(t*.32))
+ g.drawImage(printFrame,270-w/2,240-w/2,w,w)
+ for(let i=0;i<3;i++){
+  const k=(t*.35+i*.33)%1,x=451-k*280,y=18+k*128+i*10
+  g.globalAlpha=Math.sin(k*Math.PI)**6
+  line(g,[[x,y],[x+34,y-15]],1.2,'#ffebcc')
  }
- box(g,0,403,540,77,0,'#1f1641');line(g,[[0,403],[540,403]],6,'#825bef')
- box(g,89,101,365,420,100,'#08071a');box(g,98,110,347,410,96,'#57469a')
- box(g,104,116,335,400,91,'#191234')
- const ink='#0f0b27';
- oval(g,263,497,185,158,ink);oval(g,263,497,175,149,grad(g,['#966bff','#6044e4','#4525ae'],125,355,361,510))
- oval(g,266,377,138,68,ink);oval(g,266,372,128,62,'#a480ff');oval(g,266,363,112,54,'#5436b6')
- for(const x of [214,313]){line(g,[[x,433],[x-3,477]],7,'#e1ddff');oval(g,x,431,6,6,'#eee9ff')}
- g.save();g.translate(259+5*Math.sin(t*1.9),217+4*Math.sin(t*3));g.rotate(-.05+.03*Math.sin(t*2.7));
- oval(g,0,0,164,179,ink);oval(g,0,0,155,170,'#8a6eed');oval(g,0,0,150,166,'#252141')
- oval(g,0,11,143,156,ink);oval(g,0,11,135,148,'#ddc9ec');oval(g,4,0,131,144,'#fff5df')
- for(let j of [-1,1]){
-  let x=53*j,e=Math.max(.08,Math.min(1,Math.abs((t+0.6)%3.2-1.6)*11))
-  oval(g,x*1.37,52,22,9,'#ffb1b1');oval(g,x+5*Math.sin(t*1.5),12,13,25*e,ink)
-  if(e>.75)oval(g,x+5*Math.sin(t*1.5)+3,3,4,5,'white')
-  line(g,[[x-17*j,-38+4*Math.sin(t*2)],[x+13*j,-31]],7,ink)
-  box(g,149*j-25,-35,50,109,23,ink);box(g,149*j-17,-27,34,93,17,'#483f83');
-  box(g,149*j-7,-11,14,57,7,j===1?'#e495ff':'#54edff')
- }
- let h=8+6*Math.cos(9*t)+4*Math.sin(5*t);
- g.beginPath();g.moveTo(-26,65);g.quadraticCurveTo(0,74,26,65);g.bezierCurveTo(18,84+h,0,91+h,-14,81+h);g.closePath();fill(g,ink)
- oval(g,1,80+h,10,3,'#ec879f');g.restore();
- line(g,[[546,461],[475,411],[416,376]],23,ink);line(g,[[543,455],[475,404],[416,369]],6,'#58477d')
- box(g,370,285,91,163,43,ink);box(g,378,293,75,142,38,'#241f44')
- for(let j=0;j<6;j++)box(g,389,314+j*13,53,6,3,'#61578d')
- oval(g,416,410,6,6,'#51ffdf');g.restore()
+ g.restore()
 }
 const field=document.createElement('canvas');field.width=1080;field.height=960;
 {
  const g=field.getContext('2d');g.scale(2,2);
- box(g,0,0,540,480,0,grad(g,['#221347','#0c0b22','#060615'],270,240,10,270,240,312))
- for(let j=0;j<240;j++)oval(g,(j*187.27)%540,(j*j*9.137)%480,.45+(j%4)/6,.55+(j%4)/7,'#8879bd68')
+ box(g,0,0,540,480,0,grad(g,['#382020','#191315','#0b0c0e'],270,240,10,270,240,312))
+ for(let j=0;j<240;j++)oval(g,(j*187.27)%540,(j*j*9.137)%480,.45+(j%4)/6,.55+(j%4)/7,'#ffd3b87a')
 }
 class Rings {
  constructor(snd){this.snd=snd;this.reset(0)}
@@ -91,7 +141,7 @@ class Rings {
   if(t<this.t-.02)this.reset(0);
   while(this.t+1/120<=t)this.step()
   g.drawImage(field,0,480,540,480);g.save();g.translate(270,720);g.lineCap='round'
-  const color=i=>'hsl('+(185+i*21)+' 100% 65%)'
+  const color=i=>['#ffecd3','#ffd6ab','#ffb278','#ff965c','#ff793e','#ff6329','#ff5127','#f64229','#e93728'][i]
   for(let j=this.level;j<9;j++){
    let c=color(j),a=this.a[j],r=68+j*18;
    g.beginPath();g.arc(0,0,r,a+.45,a+tau-.45);
@@ -102,7 +152,7 @@ class Rings {
    let r=p.r+p.age*p.v;g.globalAlpha=1-p.age/.52
    oval(g,Math.cos(p.a)*r,Math.sin(p.a)*r+130*p.age*p.age,2,2,color(p.h))
   }
-  this.trail.forEach(([x,y],i)=>{g.globalAlpha=i/50;oval(g,x,y,2+i/5,2+i/5,'#58d8ff')})
-  g.globalAlpha=1;g.shadowColor='#65d9ff';g.shadowBlur=15;oval(g,this.x,this.y,8.5,8.5,'white');g.restore()
+  this.trail.forEach(([x,y],i)=>{g.globalAlpha=i/50;oval(g,x,y,2+i/5,2+i/5,'#ffb385')})
+  g.globalAlpha=1;g.shadowColor='#ffb780';g.shadowBlur=15;oval(g,this.x,this.y,8.5,8.5,'white');g.restore()
  }
 }

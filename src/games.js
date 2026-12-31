@@ -264,7 +264,7 @@ function makeGame(id,snd){
   g.save();g.beginPath();g.rect(0,480,540,480);g.clip()
   if(inset){
    const scale=(480-inset)/480
-   g.fillStyle='#100e21';g.fillRect(0,480,540,480)
+   g.fillStyle=id==='rings'?'#0b0c0e':'#100e21';g.fillRect(0,480,540,480)
    g.translate(270*(1-scale),960*(1-scale));g.scale(scale,scale)
   }
   scene.draw(g,t);g.restore()

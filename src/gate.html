@@ -1,40 +1,49 @@
 <!doctype html>
 <html lang="ru"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e0e13"><title>Вход в Clip by Artik</title>
+<meta name="theme-color" content="#141517"><title>Вход в Clip by Artik</title>
 <link rel="icon" href="logo.svg">
 <style>
 *{box-sizing:border-box}
-:root{color-scheme:dark;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#0e0e13;color:#faf9ff}
-body{margin:0;min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(ellipse at 50% 35%,#241c3d,transparent 58%)}
-main{width:min(100%,420px);min-width:0}
-header{display:flex;align-items:center;justify-content:center;gap:8px;font-size:26px;font-weight:750;letter-spacing:-.8px;margin:0 0 24px}
-form{padding:clamp(20px,6vw,32px);border:1px solid #383542;border-radius:22px;background:#19191f;box-shadow:0 14px 54px #05040a5c}
-h1{font-size:1.55rem;letter-spacing:-.6px;line-height:1.2;margin:0}
-p{margin:10px 0 24px;color:#c4c1d0}
-label{display:block;font-size:.94rem;margin-bottom:7px;font-weight:550}
-button,input{font:inherit;color:inherit;border:0;border-radius:11px}
-input{display:block;padding:13px;width:100%;background:#101015;border:1px solid #403c4b}
-input:focus-visible,button:focus-visible{outline:2px solid #bca3ff;outline-offset:2px}
-#code{letter-spacing:1.3px;text-transform:uppercase;font-weight:600}
-input[readonly]{color:#cebcff}
-.field{position:relative;margin-bottom:18px}
-.field button{cursor:pointer;position:absolute;right:4px;top:4px;bottom:4px;font-size:14px;background:none;color:#c7afff;padding:0 10px}
+:root{color-scheme:dark;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;background:#141517;color:#faf9f6}
+body{margin:0;display:grid;grid-template-columns:54% 1fr;min-height:100vh;min-height:100svh}
+aside{position:relative;overflow:hidden;background:#101114}
+canvas{position:absolute;width:100%;height:100%;object-fit:cover;object-position:50% 49%}
+header,.film{position:absolute;inset:40px 42px auto;display:flex;align-items:center;gap:10px}
+header{font-weight:750;font-size:30px;letter-spacing:-1.3px}
+.wordmark span{font-weight:500;letter-spacing:-.7px;font-size:.74em}
+.film{top:auto;bottom:40px;font:12px ui-monospace,monospace;letter-spacing:1px;color:#ddd}
+.film:before{content:'';border-left:11px solid #ff642e;border-block:7px solid transparent}
+.film span{flex:1;background:repeating-linear-gradient(90deg,#ffffff80 0 1px,transparent 1px 9px) left center/100% 6px no-repeat;height:16px;position:relative}
+.film span:after{content:'';background:#ff642e;width:2px;height:16px;position:absolute;left:45%}
+main{width:min(366px,82%);margin:auto;padding:55px 0}
+h1{font-size:clamp(32px,3vw,40px);font-weight:650;letter-spacing:-1.5px;line-height:1.15;margin:0}
+p{margin:14px 0 34px;color:#aaadb2;font-size:15px;max-width:320px}
+label{display:block;font-size:14px;margin-bottom:8px;font-weight:550}
+button,input{font:inherit;color:inherit;border:0;border-radius:7px}
+input{display:block;padding:14px 15px;width:100%;background:#1e2023;border:1px solid #3a3b3e}
+input:focus-visible,button:focus-visible{outline:2px solid #ff824c;outline-offset:2px}
+#code{letter-spacing:1px;text-transform:uppercase;font:16px/1.45 ui-monospace,monospace}
+input::placeholder{color:#8b8d93}
+.field{position:relative;margin-bottom:20px}
+.field button{cursor:pointer;position:absolute;right:4px;top:4px;bottom:4px;font-size:14px;background:none;color:#ccc;padding:0 10px}
 #password{padding-right:100px}
-.wordmark span{color:#bb9cff}
-#code{font-variant-numeric:tabular-nums}
-#enter{cursor:pointer;background:#7542ea;width:100%;font-weight:650;padding:14px;margin-top:6px}
-#enter:hover{background:#8556f1}button:disabled{opacity:.6}
+#enter{cursor:pointer;background:#ff692f;color:#141310;width:100%;font-weight:650;padding:14px 17px;margin-top:8px;display:flex;align-items:center;justify-content:center}
+#enter:hover{background:#ff8150}button:disabled{opacity:.6}
 #msg{color:#ffb5bd}#msg:not(:empty){margin-bottom:14px}
-small{display:block;color:#b1adbf;font-size:.88rem;margin-top:20px;text-align:center}
+small{display:block;color:#a6a7ab;font-size:14px;margin-top:26px}
 [hidden]{display:none!important}
+@media(max-width:740px){
+ body{display:block}aside{height:clamp(170px,33svh,360px)}header{inset:15px 20px auto;font-size:22px;gap:7px}header img{width:31px}
+ canvas{object-position:50% 51%}.film{display:none}main{width:min(390px,88%);padding:30px 0}p{margin:10px 0 22px}.field{margin-bottom:16px}small{margin-top:20px}
+}
 </style></head>
-<body><main><header><img src="logo.svg" width="46" alt=""><span class="wordmark">Clip <span>by Artik</span></span></header>
+<body><aside><canvas aria-hidden="true"></canvas><header><img src="logo.svg" width="40" alt=""><span class="wordmark">Clip <span>by Artik</span></span></header><div class="film" aria-hidden="true">00:00<span></span>01:00</div></aside><main>
 <form id="gate">
 <h1 id="heading">Вход в студию</h1>
 <p id="intro">Введи свой код и пароль. Новый вход завершит предыдущий сеанс.</p>
 <label for="code">Личный код</label><div class="field"><input required id="code" name="username" autocomplete="username" placeholder="CR-XXXXXXXX" maxlength="11" spellcheck="false" autocapitalize="characters"></div>
-<label for="password">Пароль</label><div class="field"><input id="password" autocapitalize="off" spellcheck="false" name="password" type="password" required autocomplete="current-password" maxlength="128"><button type="button" id="reveal">Показать</button></div>
+<label for="password">Пароль</label><div class="field"><input id="password" placeholder="Введи пароль" autocapitalize="off" spellcheck="false" name="password" type="password" required autocomplete="current-password" maxlength="128"><button type="button" id="reveal">Показать</button></div>
 <div id="msg" role="alert"></div><button id="enter">Войти</button>
 </form>
 <small id="foot">Нет кода? Попроси его у владельца студии.</small>
@@ -56,4 +65,82 @@ get('gate').onsubmit=async e=>{
  }catch{msg.textContent='Не удалось связаться с Clip by Artik. Проверь интернет.'}
  enter.disabled=false
 }
-</script></body></html>
+
+</script>
+<script>
+// Draw the ridges once, at display resolution, and reuse them during playback.
+function makePrint(size=1000){
+ const canvas=document.createElement('canvas')
+ canvas.width=canvas.height=size
+ const p=canvas.getContext('2d',{alpha:false})
+ p.scale(size/1000,size/1000)
+ let seed=812
+ function random(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+ function disk(x,y,r,c){p.fillStyle=c;p.beginPath();p.arc(x,y,r,0,Math.PI*2);p.fill()}
+ function path(points,c){
+  p.fillStyle=c;p.beginPath()
+  for(const [x,y] of points)p.lineTo(x,y)
+  p.closePath();p.fill()
+ }
+ const sky=p.createLinearGradient(0,0,0,660)
+ sky.addColorStop(0,'#101114');sky.addColorStop(.52,'#313033');sky.addColorStop(1,'#e4b7a0')
+ p.fillStyle=sky;p.fillRect(0,0,1000,1000)
+ for(let i=0;i<790;i++)disk(random()*1000,random()*550,random()**4*1.6+.24,'#fff9e6aa')
+ const sun=p.createLinearGradient(0,166,0,621)
+ sun.addColorStop(0,'#ff4516');sun.addColorStop(.62,'#ff6a26');sun.addColorStop(1,'#ffc079')
+ disk(541,458,284,sun)
+ p.save();p.beginPath();p.arc(541,458,284,0,Math.PI*2);p.clip()
+ for(let i=0;i<500;i++){
+  const y=170+random()*580
+  p.fillStyle=random()>.5?'#ffe9c508':'#5e18060b'
+  p.fillRect(220+random()*600,y,random()*180,random()*3)
+ }
+ p.restore()
+ function jag(a,b,noise,out){
+  if(b[0]-a[0]<1.1){out.push(a);return}
+  const mid=[(a[0]+b[0])/2,(a[1]+b[1])/2+(random()-.5)*noise]
+  jag(a,mid,noise*.63,out);jag(mid,b,noise*.63,out)
+ }
+ function ridge(knots,base,snow,depth){
+  const pts=[]
+  for(let i=1;i<knots.length;i++)jag(knots[i-1],knots[i],Math.min(75,(knots[i][0]-knots[i-1][0])*.42),pts)
+  pts.push(knots.at(-1))
+  path([...pts,[1000,1000],[0,1000]],base)
+  p.save();p.clip()
+  for(let i=1;i<pts.length;i++){
+   const [x,y]=pts[i],near=pts[Math.max(0,i-18)]
+   const side=x<528?1:-1
+   const lit=Math.max(0,Math.min(1,.4+side*(y-near[1])/20))
+   const length=(.1+random()*.9)*depth*lit
+   const dx=length*side*(.45+random()*.55)
+   p.globalAlpha=.16+random()*.56
+   path([[x-1,y],[x+3,y-3],[x+dx*.5+3,y+length*.36],[x+dx,y+length],[x+dx*.45,y+length*.38]],snow)
+  }
+  p.restore()
+ }
+ ridge([[0,541],[180,421],[350,554],[440,483],[544,588],[724,408],[800,468],[1000,322]],'#ab6551','#ffe4c1',91)
+ ridge([[0,436],[68,472],[181,358],[278,469],[305,459],[438,566],[552,640],[680,553],[761,563],[978,467],[1000,479]],'#6c4640','#fed0a3',148)
+ ridge([[0,382],[118,506],[155,491],[393,633],[566,688],[659,602],[734,541],[872,361],[923,425],[1000,456]],'#3a3031','#f5b995',175)
+ ridge([[0,470],[102,570],[208,603],[262,580],[428,700],[556,751],[771,633],[1000,487]],'#211f24','#96584a',115)
+ ridge([[0,654],[240,746],[432,843],[664,753],[850,718],[1000,610]],'#15171b','#63504b',90)
+ ridge([[0,753],[79,708],[220,711],[338,660],[396,636],[453,643],[487,661],[510,662],[542,691],[617,803],[815,884],[1000,789]],'#0b0c0e','#484347',80)
+ const ink='#090a0d'
+ p.fillStyle=ink
+ p.save();p.translate(408,642)
+ disk(3,-59,6,ink)
+ path([[-7,-51],[3,-55],[9,-52],[12,-24],[7,-21],[10,0],[4,0],[0,-19],[-5,1],[-12,2],[-7,-27],[-9,-33],[-14,-32],[-12,-48]],ink)
+ path([[7,-49],[12,-47],[16,-32],[22,-37],[24,-34],[15,-26],[8,-35]],ink)
+ p.fillRect(22,-39,1.8,43)
+ path([[0,-54],[-21,-53],[-36,-59],[-21,-51],[0,-49]],'#ff4a1f')
+ p.restore()
+ const image=p.getImageData(0,0,size,size),data=image.data
+ for(let i=0;i<data.length;i+=4){
+  const grain=(random()+random()-1)*(data[i]<27?17:40)
+  for(let j=0;j<3;j++)data[i+j]+=grain
+ }
+ p.resetTransform();p.putImageData(image,0,0)
+ return canvas
+}
+
+const poster=document.querySelector("canvas");poster.width=poster.height=Math.min(1600,Math.max(800,Math.ceil(Math.max(poster.clientWidth,poster.clientHeight)*devicePixelRatio)));poster.getContext("2d").drawImage(makePrint(poster.width),0,0)</script></body></html>
+

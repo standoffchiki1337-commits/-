@@ -103,12 +103,12 @@ function drawType(g,text,heading,accent){
  const step=size*1.1,h=step*lines.length+20
  g.save();g.textBaseline='middle';g.textAlign='center';g.lineJoin='round'
  g.shadowColor='#080515a0';g.shadowBlur=12
- box(g,270-w/2-16,480-h/2,w+32,h,12,'rgba(9,8,18,.94)')
+ box(g,270-w/2-16,480-h/2,w+32,h,12,'rgba(12,12,14,.96)')
  g.shadowBlur=0
  if(heading){
-  box(g,270-w/2-16,480-h/2+8,5,h-16,2,'#ac89ff')
+  box(g,270-w/2-16,480-h/2+8,5,h-16,2,'#ff662d')
   lines.forEach((line,i)=>{
-   g.fillStyle=i===lines.length-1?'#ffe45a':'#fff'
+   g.fillStyle='#fff'
    g.fillText(line,270,480+step*(i-(lines.length-1)/2)+size*.055,464)
   })
  }else{
@@ -140,7 +140,7 @@ function drawTextLayer(g,t,adTime,sourceRect){
  if(adTime>=0)return
  const demo=!plan.src
  const text=busy?currentText:{
-  heading:$('hook').checked?(cleanLine($('headline').value)||hookText({clipTitle:lastMeta?.id&&web?lastMeta.title:''})):null,
+  heading:$('hook').checked?(cleanLine($('headline').value)||(demo&&!lastMeta?.id?'ВЫШЕ ОБЛАКОВ':hookText({clipTitle:lastMeta?.id&&web?lastMeta.title:''}))):null,
   cues:demo&&$('subs').checked?demoCues:[],seconds:n('hookSeconds')
  }
  if(!text)return

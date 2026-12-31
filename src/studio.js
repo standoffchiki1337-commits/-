@@ -1,6 +1,12 @@
 'use strict';
 const $=id=>document.getElementById(id);
 const paths={
+ menu:'M2 5h20M2 12h20M2 19h20',bookmark:'M5 4q0-2 2-2h10q2 0 2 2v17l-7-5-7 5z',layers:'M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5',plus:'M4 12h16M12 4v16',trash:'M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15M10 10v7m4-7v7',
+ pad:'M7 6h10c3 0 4 5 5 11 0 3-3 3-5 0l-2-2H9l-2 2c-2 3-5 3-5 0C3 11 4 6 7 6ZM6 11h4m-2-2v4m8-1h.1m2-2h.1',
+ profile:'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 6 0 1 1 16 0',
+ scissors:'M9 7a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0ZM8 9l13 11M8 15 21 4',
+ 
+ 
  type:'M4 8V5h16v3M12 5v14m-4 0h8',cc:'M4 4h16q2 0 2 2v12q0 2-2 2H4q-2 0-2-2V6q0-2 2-2ZM10 10Q6 7 6 12T10 14M18 10Q14 7 14 12T18 14',
  help:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 4.7 2.5q-1.7 1-1.7 2.5M12 17h.01',
  video:'M5 5h9q2 0 2 2v10q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM16 10l6-3v10l-6-3',
@@ -458,10 +464,10 @@ function recordOne(start,i){
 }
 function lock(on){
  busy=on;document.body.classList.toggle('busy',on);
- for(const id of ['source','settings'])$(id).inert=on;
+ for(const id of ['source','settings','burger','quick','keep','summary','screen'])$(id).inert=on;
  document.querySelector('.controls').inert=on;
  $('create').lastElementChild.textContent=on?'Отменить':'Создать нарезку'
- $('create').querySelector('i').innerHTML=icon(on?'close':'magic')
+ $('create').querySelector('i').innerHTML=icon(on?'close':'scissors')
  $('progress').hidden=!on
 }
 $('create').onclick=async()=>{
